@@ -118,9 +118,9 @@
 
   /* ================= petits éléments d'interface ================= */
   var toastT;
-  function toast(m) {
+  function toast(m, ms) {
     var t = $('#toast'); t.textContent = m; t.classList.add('on');
-    clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('on'); }, 2600);
+    clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('on'); }, ms || 2600);
   }
   var modal = $('#modal'), modalBoite = $('.boite', modal), modalRetour = null;
   function ouvrirModal(html, init) {
@@ -167,7 +167,7 @@
   var Son = (function () {
     var a = new Audio(), b = new Audio(), fx = new Audio();
     [a, b].forEach(function (el) { el.loop = true; el.preload = 'auto'; });
-    var actif = a, nom = null, voulu = null, duck = 1, fades = [], debloque = false;
+    var actif = a, nom = null, voulu = null, duck = 1, fades = [], debloque = false, enFond = false, reprendre = false;
     function fondu(el, vers, ms, fin) {
       var de = el.volume, t0 = performance.now();
       var id = setInterval(function () {
@@ -180,6 +180,7 @@
     function cible() { return R.volume * duck; }
     function jouer(n) {
       voulu = n;
+      if (enFond) { reprendre = !!(R.sons && n); return; }
       if (!R.sons || !n) { couper(); return; }
       if (n === nom && !actif.paused) { fondu(actif, cible(), 600); return; }
       var ancien = actif, nouveau = actif === a ? b : a;
@@ -198,7 +199,7 @@
       nom = null; maj();
     }
     function effet(n, vol) {
-      if (!R.effets) return;
+      if (!R.effets || enFond) return;
       try { fx.pause(); fx.src = 'audio/' + n + '.mp3'; fx.volume = vol || 0.6; var p = fx.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
     }
     function setDuck(d) { duck = d; if (nom && !actif.paused) fondu(actif, cible(), 500); }
@@ -225,8 +226,26 @@
       if (R.sons && voulu && !nom) jouer(voulu);
     }
     ['pointerdown', 'keydown', 'touchend'].forEach(function (ev) { document.addEventListener(ev, debloquer, { once: true, capture: true }); });
-    return { jouer: jouer, couper: couper, effet: effet, setDuck: setDuck, volume: volume, maj: maj, voulu: function () { return voulu; } };
+    /* appli en arrière-plan (téléphone verrouillé, autre onglet, autre appli) : l'ambiance se tait, puis reprend au retour */
+    function arrierePlan(fond) {
+      fond = !!fond;
+      if (fond === enFond) return;
+      enFond = fond;
+      if (fond) {
+        reprendre = !!(R.sons && nom);
+        fades.forEach(clearInterval); fades = [];
+        [a, b, fx].forEach(function (el) { if (!el.paused) el.pause(); });
+        nom = null;
+      } else if (reprendre) {
+        reprendre = false;
+        if (R.sons && voulu) jouer(voulu);
+      }
+    }
+    document.addEventListener('visibilitychange', function () { arrierePlan(document.hidden); });
+    return { jouer: jouer, couper: couper, effet: effet, setDuck: setDuck, volume: volume, maj: maj, arrierePlan: arrierePlan, voulu: function () { return voulu; } };
   })();
+  /* appelé par la version Android quand l'appli passe en arrière-plan ou revient */
+  window.__bibleArrierePlan = Son.arrierePlan;
 
   function sonPour(b, ch) {
     var k = cle(b, ch);
@@ -314,6 +333,11 @@
     $('#player').addEventListener('click', function (e) {
       var b = e.target.closest('[data-voix]'); if (!b) return;
       if (b.dataset.voix === 'pause') pause(); else arreter();
+    });
+    /* version Android : pas de voix française sur le téléphone → on arrête proprement et on explique */
+    document.addEventListener('voix-indisponible', function () {
+      arreter();
+      toast('Aucune voix française sur ce téléphone : cherchez « Synthèse vocale » dans ses paramètres.', 7000);
     });
     return { ok: ok, lire: lire, arreter: arreter, pause: pause, voix: function () { charger(); return liste; }, etat: function () { return etat; } };
   })();
@@ -707,6 +731,13 @@
     $('[data-vis="x"]', vis).focus();
   }
   function fermerVisionneuse() { vis.hidden = true; vis.innerHTML = ''; if (visRetour && visRetour.focus) visRetour.focus(); }
+  /* bouton « retour » du téléphone (version Android) : ferme d'abord ce qui est ouvert */
+  window.__bibleRetour = function () {
+    if (!vis.hidden) { fermerVisionneuse(); return true; }
+    if (!modal.hidden) { fermerModal(); return true; }
+    if (!sheet.hidden) { fermerSheet(); return true; }
+    return false;
+  };
   vis.addEventListener('click', function (e) {
     var b = e.target.closest('[data-vis]');
     if (b) { if (b.dataset.vis === 'x') fermerVisionneuse(); else visionner(visIdx + +b.dataset.vis); }

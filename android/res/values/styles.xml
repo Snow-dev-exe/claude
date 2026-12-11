@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- thème clair : la page suit le mode jour du téléphone (prefers-color-scheme) -->
+    <style name="Theme.Bible" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/fond</item>
+        <item name="android:statusBarColor">@color/barre</item>
+        <item name="android:navigationBarColor">#000000</item>
+        <item name="android:colorPrimary">@color/barre</item>
+        <item name="android:colorPrimaryDark">@color/barre</item>
+        <item name="android:colorAccent">@color/lapis</item>
+    </style>
+</resources>

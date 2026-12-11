@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- mêmes couleurs que la version web (css/app.css), thème jour -->
+    <color name="fond">#fdfcf9</color>
+    <color name="barre">#2741a6</color>
+    <color name="lapis">#2741a6</color>
+    <color name="icone_fond">#2741a6</color>
+</resources>

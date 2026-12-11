@@ -5,7 +5,19 @@ Une application pour lire toute la Bible (Ancien et Nouveau Testament) sur ordin
 ## Ouvrir l'application
 
 - **Sur l'ordinateur** : téléchargez ce dossier, puis double-cliquez sur `index.html`. Tout fonctionne sans Internet.
-- **Sur le téléphone** : ouvrez le lien de l'application publiée sur claude.ai.
+  La version PC envoyée en .zip range l'application dans un dossier `app` et ajoute un fichier « Ouvrir la Bible » à double-cliquer.
+- **Sur un téléphone Android** : installez le fichier `La-Bible-en-famille.apk` (voir plus bas). Tout fonctionne sans Internet.
+- **Sur un iPhone, ou sans installer** : ouvrez le lien de l'application publiée sur claude.ai.
+
+## Version Android
+
+Le dossier `android/` contient une petite application Android qui affiche cette même page, rangée dans l'APK :
+
+- `MainActivity.java` : la fenêtre de l'application, la voix française du téléphone pour la lecture à voix haute, le presse-papiers, le bouton retour (il ferme d'abord le verset choisi, la fenêtre ou la gravure ouverte) et la couleur des barres du téléphone.
+- `android.js` : ajouté seulement dans l'APK, avant `js/app.js` ; il branche la page sur la voix et le presse-papiers du téléphone.
+- `construire.sh` : fabrique et signe l'APK (outils d'Ubuntu : `android-sdk-platform-23`, `aapt`, `zipalign`, `apksigner`, `dalvik-exchange`, et un JDK).
+
+Une mise à jour ne s'installe par-dessus l'ancienne version que si elle est signée avec la même clé. Sinon, il faut désinstaller l'ancienne après avoir copié sa sauvegarde (Réglages › Sauvegarde).
 
 ## Ce qu'elle contient
 
@@ -32,3 +44,4 @@ Une application pour lire toute la Bible (Ancien et Nouveau Testament) sur ordin
 - `js/livres.js`, `js/contenu.js`, `js/ambiances.js`, `js/images.js` : les livres, les histoires, le quiz, les sons et les gravures.
 - `data/text/01.js` à `66.js` : le texte biblique, un fichier par livre.
 - `img/`, `audio/`, `fonts/` : gravures, sons et polices.
+- `android/` : la version Android (voir plus haut).

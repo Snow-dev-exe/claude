@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="fr.bible.famille">
+
+    <!-- la lecture à voix haute utilise la voix du téléphone -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
+    <application
+        android:label="@string/nom_appli"
+        android:icon="@mipmap/ic_launcher"
+        android:theme="@style/Theme.Bible"
+        android:allowBackup="true"
+        android:supportsRtl="false">
+        <activity
+            android:name=".MainActivity"
+            android:label="@string/nom_court"
+            android:exported="true"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|fontScale"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

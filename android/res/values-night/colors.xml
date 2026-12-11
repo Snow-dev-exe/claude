@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- thème nuit -->
+    <color name="fond">#11131b</color>
+    <color name="barre">#1a2147</color>
+    <color name="lapis">#93a6ff</color>
+</resources>
