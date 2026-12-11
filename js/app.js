@@ -24,7 +24,7 @@
     set: function (k, v) { MEM[k] = v; try { localStorage.setItem('bible.' + k, JSON.stringify(v)); } catch (e) {} }
   };
   var DEFAUT = { taille: 21, police: 'serif', affichage: 'lignes', numeros: true, lettrine: true, mode: 'auto',
-    sons: false, volume: 0.45, effets: true, voix: '', vitesse: 1, suite: true, suivre: true, couverture: true };
+    sons: false, volume: 0.45, effets: true, voix: '', vitesse: 1, suite: true, suivre: true };
   var R = Object.assign({}, DEFAUT, store.get('reglages', {}));
   function sauverR() { store.set('reglages', R); }
   var LU = store.get('lu', {}), FAV = store.get('favoris', {}), HL = store.get('surlignages', {}), NOTES = store.get('notes', {});
@@ -164,7 +164,7 @@
   }
   function couleurBarre() {
     var m = $('meta[name="theme-color"]'); if (!m) return;
-    var c = couvertureVisible() ? '#000000' : getComputedStyle(document.documentElement).getPropertyValue('--barre').trim();
+    var c = getComputedStyle(document.documentElement).getPropertyValue('--barre').trim();
     if (c) m.setAttribute('content', c);
   }
   try {
@@ -173,57 +173,55 @@
   } catch (e) {}
   appliquerReglages();
 
-  /* ================= couverture ================= */
-  /* Fond noir, croix blanche et « Bible » à l'ouverture de l'application (voir js/couverture.js).
-     Elle s'ouvre seule au bout de deux secondes et demie, ou dès qu'on la touche. */
-  function couvertureVisible() {
-    var el = document.getElementById('couverture');
-    return !!el && !document.documentElement.classList.contains('sans-couverture') && !el.classList.contains('ouvre') && !el.classList.contains('ferme');
-  }
-  var Couverture = (function () {
-    var el = document.getElementById('couverture'), minuteur = null;
-    if (!el) return { ouvrir: function () {}, montrer: function () {} };
-    el.setAttribute('data-geree', '');
-    function ouvrir() {
-      if (!couvertureVisible()) return;
-      clearTimeout(minuteur);
-      var doux = true;
-      try { doux = !window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
-      if (doux) {
-        el.classList.add('ouvre');
-        setTimeout(function () { if (el.classList.contains('ouvre')) el.classList.add('ferme'); }, 950);
-      } else el.classList.add('ferme');
-      couleurBarre();
+  /* ================= nouveautés ================= */
+  /* Le journal des mises à jour est dans js/nouveautes.js (la plus récente en premier).
+     Après une mise à jour, ses changements s'affichent un par un dans une fenêtre. */
+  var Nouveautes = (function () {
+    var JOURNAL = Array.isArray(window.BIBLE_NOUVEAUTES) ? window.BIBLE_NOUVEAUTES : [];
+    var auteur = (JOURNAL[0] && JOURNAL[0].auteur) || 'Mylan';
+    var derniere = JOURNAL.length ? JOURNAL[0].id : 0;
+    var ua = navigator.userAgent || '';
+    var surIos = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    var surAndroid = /Android/.test(ua);
+    /* touché « Nouvelle mise à jour » juste avant le rechargement : on montre les nouveautés au démarrage */
+    var apresMaj = !!store.get('majOuvrir', false);
+    if (apresMaj) store.set('majOuvrir', false);
+    function dateFr(iso) {
+      var p = /^(\d{4})-(\d\d)-(\d\d)$/.exec(iso || '');
+      return p ? new Date(+p[1], +p[2] - 1, +p[3]).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
     }
-    function armer(ms) { clearTimeout(minuteur); minuteur = setTimeout(ouvrir, ms); }
-    function montrer() {
-      document.documentElement.classList.remove('sans-couverture');
-      el.classList.remove('ouvre'); el.classList.remove('ferme');
-      couleurBarre(); armer(2600);
+    function vu() { store.set('nouveautesVues', derniere); }
+    function montrer(nouvelles) {
+      var vues = store.get('nouveautesVues', 0);
+      var liste = nouvelles ? JOURNAL.filter(function (e) { return e.id > vues; }) : JOURNAL.slice();
+      if (!liste.length) liste = [{ auteur: auteur, changements: ['Petites améliorations et corrections.'] }];
+      vu();
+      var n = 0, corps = '';
+      liste.forEach(function (e) {
+        corps += '<p class="nv-qui">' + (e.date ? 'Le ' + esc(dateFr(e.date)) + ', par ' : 'Par ') + esc(e.auteur || auteur) + '</p><ul class="nv-liste">' +
+          e.changements.map(function (c) {
+            var t = typeof c === 'string' ? { texte: c } : c;
+            var note = t.note || (surIos && t.ios) || (surAndroid && t.android) || '';
+            var attente = nouvelles ? ' style="animation-delay:' + (0.4 + 0.65 * n) + 's"' : '';
+            n++;
+            return '<li' + attente + '>' + ic('coche').replace('class="i"', 'class="i nv-coche"') + '<span>' + esc(t.texte) +
+              (t.lien ? ' <a href="' + esc(t.lien) + '">Voir</a>' : '') + (note ? '<small>' + esc(note) + '</small>' : '') + '</span></li>';
+          }).join('') + '</ul>';
+      });
+      var titreNv = nouvelles ? (liste.length > 1 ? 'Nouvelles mises à jour' : 'Nouvelle mise à jour') : 'Toutes les nouveautés';
+      var sousNv = nouvelles ? 'faite par ' + esc(liste[0].auteur || auteur) + (liste[0].date ? ', le ' + esc(dateFr(liste[0].date)) : '') : 'Les mises à jour de l’application, la plus récente en premier.';
+      ouvrirModal('<div class="nouveautes' + (nouvelles ? ' nv-anim' : '') + '"><div class="nv-tete"><img class="nv-icone" src="img/icone.svg" alt="">' +
+        '<div><h3>' + titreNv + '</h3><p class="sous">' + sousNv + '</p></div>' +
+        '<button class="ib nv-x" type="button" data-fermer aria-label="Fermer">' + ic('x') + '</button></div>' +
+        (nouvelles ? '<div class="nv-barre" aria-hidden="true"><i style="animation-duration:' + (0.4 + 0.65 * n) + 's"></i></div>' : '') +
+        corps + '<p class="act"><button class="btn p" type="button" data-fermer>Fermer</button></p></div>');
+      /* on lit depuis le haut : la fenêtre elle-même prend le focus, pas la croix de fermeture */
+      modalBoite.setAttribute('tabindex', '-1');
+      try { modalBoite.focus({ preventScroll: true }); } catch (e) { modalBoite.focus(); }
+      modalBoite.scrollTop = 0;
     }
-    el.addEventListener('click', ouvrir);
-    el.addEventListener('wheel', function (e) { if (couvertureVisible()) { e.preventDefault(); ouvrir(); } }, { passive: false });
-    el.addEventListener('touchmove', ouvrir, { passive: true });
-    document.addEventListener('keydown', function (e) {
-      if (!couvertureVisible()) return;
-      if (/^( |Spacebar|Enter|Escape|Arrow\w+|Page\w+|Home|End)$/.test(e.key || '')) e.preventDefault();
-      ouvrir();
-    });
-    window.addEventListener('hashchange', ouvrir);
-    if (couvertureVisible()) {
-      if (document.hidden) {
-        /* page ouverte en arrière-plan : la couverture attend d'être vue */
-        document.addEventListener('visibilitychange', function vu() {
-          if (document.hidden) return;
-          document.removeEventListener('visibilitychange', vu);
-          armer(2200);
-        });
-      } else {
-        var t = window.performance && performance.now ? performance.now() : 0;
-        armer(Math.max(900, 2600 - t));
-      }
-    }
-    return { ouvrir: ouvrir, montrer: montrer };
+    function demarrer() { if (apresMaj) setTimeout(function () { montrer(true); }, 350); }
+    return { auteur: auteur, montrer: montrer, vu: vu, demarrer: demarrer, apresMaj: apresMaj };
   })();
 
   /* ================= sons ================= */
@@ -464,22 +462,65 @@
         toutCopier();
       });
     }
-    var dejaLa = swOk && !!navigator.serviceWorker.controller, versionVue = false, manuel = false;
+    /* ---- mises à jour ----
+       Dès qu'une nouvelle version est publiée, le bouton « Nouvelle mise à jour faite par … » apparaît :
+       à l'ouverture, au retour dans l'application, ou au plus tard 5 minutes après. En le touchant,
+       la nouvelle version se charge et ses nouveautés s'affichent une à une (voir js/nouveautes.js). */
+    var dejaLa = swOk && !!navigator.serviceWorker.controller;   /* l'application était déjà là à l'ouverture */
+    var versionVue = false, versionIci = '', demande = false, recharge = false;
+    function recharger() { if (recharge) return; recharge = true; store.set('majOuvrir', true); location.reload(); }
+    /* etat : « attente » (la nouvelle version se télécharge), « pret » (elle est là : il faut recharger),
+       « montrer » (la page est déjà la nouvelle version : il reste à montrer ce qui a changé) */
+    function boutonMaj(etat) {
+      var b = $('#maj-appli');
+      if (!b) {
+        b = document.createElement('button');
+        b.type = 'button'; b.id = 'maj-appli'; b.className = 'maj-appli';
+        b.setAttribute('aria-label', 'Nouvelle mise à jour faite par ' + Nouveautes.auteur);
+        b.innerHTML = '<img class="maj-icone" src="img/icone.svg" alt=""><span class="maj-txt"><b>Nouvelle mise à jour</b><small>faite par ' + esc(Nouveautes.auteur) + '</small></span>';
+        b.onclick = appuyer;
+        document.body.appendChild(b);
+      }
+      b.setAttribute('data-etat', etat);
+      if (etat === 'pret' && demande) recharger();
+    }
+    function appuyer() {
+      var b = $('#maj-appli'); if (!b) return;
+      var etat = b.getAttribute('data-etat');
+      if (etat === 'montrer') {
+        b.parentNode.removeChild(b);
+        if (versionIci) store.set('version', versionIci);
+        Nouveautes.montrer(true);
+      } else if (etat === 'pret') recharger();
+      else {
+        demande = true; b.classList.add('charge');
+        $('small', b).textContent = 'Téléchargement…';
+      }
+    }
+    function abandon() {
+      var b = $('#maj-appli');
+      if (b && b.getAttribute('data-etat') === 'attente') {
+        b.parentNode.removeChild(b);
+        if (demande) toast('La mise à jour n’a pas pu se télécharger. Elle reviendra plus tard.', 5000);
+      }
+      demande = false;
+    }
     /* bouton des réglages : chercher tout de suite une nouvelle version */
     function verifier(bouton) {
       if (!swOk) return;
+      if ($('#maj-appli')) { demande = true; appuyer(); return; }
       if (navigator.onLine === false) { toast('Pas d’Internet : connectez-vous pour vérifier les mises à jour.', 5000); return; }
       if (bouton) bouton.disabled = true;
-      manuel = true;
       navigator.serviceWorker.getRegistration().then(function (reg) {
         if (!reg) throw new Error('aucune');
         return reg.update().then(function () { return reg; });
       }).then(function (reg) {
         if (bouton) bouton.disabled = false;
-        if (reg.installing || reg.waiting) toast('Nouvelle version trouvée : elle s’installe…', 8000);
-        else { manuel = false; toast('Vous avez déjà la dernière version.', 4000); }
+        if (!$('#maj-appli') && (reg.installing || reg.waiting)) boutonMaj('attente');
+        if ($('#maj-appli')) { demande = true; appuyer(); }
+        else toast('Vous avez déjà la dernière version.', 4000);
       }, function () {
-        manuel = false; if (bouton) bouton.disabled = false;
+        if (bouton) bouton.disabled = false;
         toast('Impossible de vérifier pour le moment. Réessayez plus tard.', 5000);
       });
     }
@@ -487,14 +528,13 @@
       navigator.serviceWorker.addEventListener('message', function (e) {
         var d = e.data || {};
         if (d.type !== 'hors-ligne') return;
-        /* nouvelle version reçue : on le dit une fois, après le rechargement */
         if (d.version && !versionVue) {
-          versionVue = true;
+          versionVue = true; versionIci = d.version;
+          if (store.get('versionRecue', '') !== d.version) { store.set('versionRecue', d.version); store.set('versionDate', Date.now()); }
           var av = store.get('version', '');
-          if (av !== d.version) {
-            store.set('version', d.version); store.set('versionDate', Date.now());
-            if (av || dejaLa) setTimeout(function () { toast('La Bible vient d’être mise à jour.', 5000); }, couvertureVisible() ? 2800 : 300);
-          }
+          if (!av && !dejaLa) { store.set('version', d.version); Nouveautes.vu(); }   /* toute première installation */
+          else if (Nouveautes.apresMaj) store.set('version', d.version);           /* nouveautés déjà montrées */
+          else if (av !== d.version && !$('#maj-appli')) boutonMaj('montrer');     /* nouvelle version pas encore vue */
         }
         copie = d; maj('copie');
         if (d.fini && d.fait === d.total && !store.get('horsLigneAnnonce', false)) {
@@ -502,8 +542,6 @@
           toast('Toute la Bible est maintenant disponible sans internet.', 5000);
         }
       });
-      /* mises à jour : l'appli regarde s'il existe une nouvelle version à chaque fois qu'on y revient,
-         et toutes les 15 minutes ; la nouvelle version s'installe seule */
       var surveiller = function (reg) {
         var dernier = Date.now();
         var voir = function () {
@@ -512,22 +550,21 @@
           try { var u = reg.update(); if (u && u.catch) u.catch(function () {}); } catch (e) {}
         };
         document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - dernier > 60000) voir(); });
-        setInterval(function () { if (!document.hidden) voir(); }, 15 * 60000);
+        window.addEventListener('online', voir);
+        setInterval(function () { if (!document.hidden) voir(); }, 5 * 60000);
+        /* une nouvelle version commence à se télécharger : le bouton apparaît tout de suite */
+        var suivre = function (w) {
+          if (!w || !navigator.serviceWorker.controller) return;   /* toute première installation : rien à annoncer */
+          if (!$('#maj-appli')) boutonMaj('attente');
+          w.addEventListener('statechange', function () { if (w.state === 'redundant') abandon(); });
+        };
+        reg.addEventListener('updatefound', function () { suivre(reg.installing); });
+        if (reg.installing) suivre(reg.installing);
       };
-      var avaitVersion = !!navigator.serviceWorker.controller, recharge = false;
-      var recharger = function () { if (recharge) return; recharge = true; location.reload(); };
-      var occupe = function () { try { return !!(window.speechSynthesis && speechSynthesis.speaking); } catch (e) { return false; } };
+      var avaitVersion = !!navigator.serviceWorker.controller;
       navigator.serviceWorker.addEventListener('controllerchange', function () {
         if (!avaitVersion) { avaitVersion = true; return; }   /* toute première installation : rien à recharger */
-        /* nouvelle version prête : on l'affiche tout de suite si personne ne regarde, sinon on propose */
-        if (manuel || ((document.hidden || couvertureVisible()) && !occupe())) { recharger(); return; }
-        if ($('#maj-appli')) return;
-        var b = document.createElement('div');
-        b.id = 'maj-appli'; b.className = 'maj-appli'; b.setAttribute('role', 'status');
-        b.innerHTML = '<span>Une nouvelle version de La Bible est prête.</span><button class="btn p" type="button">Mettre à jour</button>';
-        b.querySelector('button').onclick = recharger;
-        document.body.appendChild(b);
-        document.addEventListener('visibilitychange', function () { if (document.hidden && !occupe()) recharger(); });
+        boutonMaj('pret');
       });
       var inscrire = function () {
         navigator.serviceWorker.register('sw.js').then(function (reg) {
@@ -1441,8 +1478,7 @@
       '<div class="ligne"><span>Police</span>' + seg('police', [['serif', 'Classique'], ['sans', 'Moderne']]) + '</div>' +
       bascule('numeros', 'Numéros de versets') + bascule('lettrine', 'Lettrine rouge en début de chapitre') + '</section>' +
       '<section class="carte"><h3>Apparence</h3><div class="ligne"><span>Mode<small>Auto suit le réglage de l\'appareil.</small></span>' + seg('mode', [['auto', 'Auto'], ['jour', 'Jour'], ['nuit', 'Nuit']]) + '</div>' +
-      bascule('couverture', 'Page de couverture', 'Fond noir, croix blanche et « Bible » à l’ouverture.') +
-      '<p><button class="btn" type="button" id="r-couv">' + ic('bible') + 'Voir la couverture</button></p></section>' +
+      '</section>' +
       '<section class="carte"><h3>Sons</h3>' + bascule('sons', 'Sons d\'ambiance', 'Vent, mer, foule, lyre… selon le chapitre lu.') +
       (Son.volumeLibre ? '<div class="ligne"><label for="r-vol">Volume de l\'ambiance</label><input type="range" id="r-vol" min="0" max="1" step="0.05" value="' + R.volume + '"></div>'
         : '<p class="sous">Sur iPhone et iPad, réglez le volume avec les boutons du téléphone. Pendant la lecture à voix haute, l’ambiance se met en pause.</p>') +
@@ -1452,16 +1488,18 @@
         '<div class="ligne"><label for="r-vit">Vitesse<small id="r-vit-v">× ' + R.vitesse + '</small></label><input type="range" id="r-vit" min="0.6" max="1.6" step="0.1" value="' + R.vitesse + '"></div>' +
         bascule('suite', 'Continuer au chapitre suivant') + bascule('suivre', 'Faire défiler le texte pendant la lecture') +
         '<p><button class="btn" id="r-essai">' + ic('ecouter') + 'Essayer la voix</button></p>' : '<p class="sous">La lecture à voix haute n\'est pas disponible sur cet appareil ou ce navigateur.</p>') + '</section>' +
-      (Appli.swOk ? '<section class="carte"><h3>Mises à jour</h3><p class="sous">Les nouvelles versions s’installent toutes seules quand l’application est ouverte avec Internet.' +
-        (store.get('versionDate', 0) ? ' Version actuelle reçue le ' + new Date(store.get('versionDate', 0)).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) + '.' : '') +
-        '</p><p><button class="btn" type="button" id="r-maj">Vérifier les mises à jour</button></p></section>' : '') +
+      '<section class="carte"><h3>' + (Appli.swOk ? 'Mises à jour' : 'Nouveautés') + '</h3>' +
+      (Appli.swOk ? '<p class="sous">Quand une nouvelle version est publiée, le bouton « Nouvelle mise à jour faite par ' + esc(Nouveautes.auteur) + ' » apparaît : touchez-le pour la recevoir.' +
+        (store.get('versionDate', 0) ? ' Version actuelle reçue le ' + new Date(store.get('versionDate', 0)).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) + '.' : '') + '</p>' : '') +
+      '<p style="display:flex;gap:10px;flex-wrap:wrap">' + (Appli.swOk ? '<button class="btn" type="button" id="r-maj">Vérifier les mises à jour</button>' : '') +
+      '<button class="btn" type="button" id="r-nouv">Voir les nouveautés</button></p></section>' +
       '<section class="carte"><h3>Sauvegarde</h3><p class="sous">Vos favoris, notes, surlignages et chapitres lus restent sur cet appareil. Pour les transférer, copiez la sauvegarde puis collez-la sur l\'autre appareil.</p>' +
       '<p style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="r-exp">' + ic('copier') + 'Copier la sauvegarde</button><button class="btn" id="r-imp">Importer une sauvegarde</button><button class="btn r" id="r-raz">Effacer la progression</button></p></section>' +
       '</div></div>';
     $('#r-taille').oninput = function () { R.taille = +this.value; sauverR(); appliquerReglages(); $('#r-taille-v').textContent = R.taille + ' points'; };
     var rv = $('#r-vol'); if (rv) rv.oninput = function () { R.volume = +this.value; sauverR(); Son.volume(); };
-    $('#r-couv').onclick = function () { Couverture.montrer(); };
     var rm = $('#r-maj'); if (rm) rm.onclick = function () { Appli.verifier(rm); };
+    $('#r-nouv').onclick = function () { Nouveautes.montrer(false); };
     var vs = $('#r-voix'); if (vs) vs.onchange = function () { R.voix = this.value; sauverR(); };
     var vt = $('#r-vit'); if (vt) vt.oninput = function () { R.vitesse = +this.value; sauverR(); $('#r-vit-v').textContent = '× ' + R.vitesse; };
     var es = $('#r-essai'); if (es) es.onclick = function () { Voix.lire([{ v: 0, texte: 'L’Éternel est mon berger : je ne manquerai de rien.' }], { titre: 'Essai de la voix' }); };
@@ -1525,4 +1563,5 @@
 
   /* démarrage */
   route();
+  Nouveautes.demarrer();
 })();

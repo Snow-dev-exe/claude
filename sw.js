@@ -6,19 +6,19 @@
 'use strict';
 
 /* <liste> */
-var VERSION = '95f3df62d080';
-var TAILLE = 22612740;
-var COEUR = ["index.html", "manifest.webmanifest", "css/app.css", "js/ambiances.js", "js/app.js", "js/contenu.js", "js/couverture.js", "js/images.js", "js/livres.js", "data/chapitres.js", "fonts/eb-garamond-latin-400-italic.woff2", "fonts/eb-garamond-latin-400-normal.woff2", "fonts/eb-garamond-latin-600-normal.woff2", "fonts/source-sans-3-latin-400-normal.woff2", "fonts/source-sans-3-latin-600-normal.woff2", "fonts/source-sans-3-latin-700-normal.woff2", "img/icone.svg"];
+var VERSION = 'b408e5659efc';
+var TAILLE = 22591032;
+var COEUR = ["index.html", "manifest.webmanifest", "css/app.css", "js/ambiances.js", "js/app.js", "js/contenu.js", "js/images.js", "js/livres.js", "js/nouveautes.js", "data/chapitres.js", "fonts/eb-garamond-latin-400-italic.woff2", "fonts/eb-garamond-latin-400-normal.woff2", "fonts/eb-garamond-latin-600-normal.woff2", "fonts/source-sans-3-latin-400-normal.woff2", "fonts/source-sans-3-latin-600-normal.woff2", "fonts/source-sans-3-latin-700-normal.woff2", "img/icone.svg"];
 var FICHIERS = [
-  ["index.html", "c1109f1aad"],
-  ["manifest.webmanifest", "5c12ef797d"],
-  ["css/app.css", "d21621d8d9"],
+  ["index.html", "1cacd0a624"],
+  ["manifest.webmanifest", "d53a804d8d"],
+  ["css/app.css", "5676a1cf6e"],
   ["js/ambiances.js", "b2a4687964"],
-  ["js/app.js", "d5bb44e564"],
+  ["js/app.js", "af42413129"],
   ["js/contenu.js", "cbe3431875"],
-  ["js/couverture.js", "d3d09b455a"],
   ["js/images.js", "714e250615"],
   ["js/livres.js", "2f84e84bfa"],
+  ["js/nouveautes.js", "9f8d719665"],
   ["data/chapitres.js", "9fed119596"],
   ["fonts/eb-garamond-latin-400-italic.woff2", "fc5851c446"],
   ["fonts/eb-garamond-latin-400-normal.woff2", "912929dba0"],
@@ -26,7 +26,7 @@ var FICHIERS = [
   ["fonts/source-sans-3-latin-400-normal.woff2", "0f73f35e08"],
   ["fonts/source-sans-3-latin-600-normal.woff2", "14527d193b"],
   ["fonts/source-sans-3-latin-700-normal.woff2", "ae35266f2a"],
-  ["img/icone.svg", "0ca42d1934"],
+  ["img/icone.svg", "81afd0c395"],
   ["data/text/01.js", "c86fba3bd9"],
   ["data/text/02.js", "46c22335d4"],
   ["data/text/03.js", "2db17451be"],
@@ -195,11 +195,11 @@ var FICHIERS = [
   ["img/w-2828c5e815.jpg", "c405aa863b"],
   ["img/w-7e80270d7b.jpg", "0a22ff143f"],
   ["img/w-effd87d352.jpg", "66e329ad17"],
-  ["img/app-192.png", "d330c79613"],
-  ["img/app-512.png", "bc33460ae0"],
-  ["img/app-maskable-192.png", "55edc36a3e"],
-  ["img/app-maskable-512.png", "72fdec6fbd"],
-  ["img/apple-touch-icon.png", "c53893630c"],
+  ["img/icone-croix-192.png", "9dcfda3a7f"],
+  ["img/icone-croix-512.png", "e105cf0aac"],
+  ["img/icone-croix-iphone-180.png", "c88065c8b0"],
+  ["img/icone-croix-masque-192.png", "c154905e94"],
+  ["img/icone-croix-masque-512.png", "8826724dc4"],
   ["audio/bataille.mp3", "b0cb074766"],
   ["audio/feu.mp3", "85358cc071"],
   ["audio/foule.mp3", "15c41b365b"],

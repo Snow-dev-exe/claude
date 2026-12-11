@@ -14,13 +14,14 @@ Une application pour lire toute la Bible (Ancien et Nouveau Testament) sur ordin
 
 Publié avec GitHub Pages, le site est une application installable (« PWA ») :
 
-- `manifest.webmanifest` : le nom, les couleurs et les icônes (`img/app-*.png`). L'écran de lancement est noir, comme la couverture.
+- `manifest.webmanifest` : le nom, les couleurs et les icônes. L'écran de lancement est noir, comme l'icône.
+- `outils/icones.py` : dessine l'icône (croix blanche sur fond noir, « Bible » en dessous, en EB Garamond) : `img/icone.svg`, `img/icone-croix-*.png`, la liste des icônes du manifeste et l'icône écrite dans `index.html` pour l'iPhone. Si le dessin change, changez aussi le nom des fichiers (`NOM`) : Chrome sur Android ne remplace l'icône d'une application installée que si son adresse change. Sur iPhone, l'icône reste celle du jour de l'installation.
 - `sw.js` : garde une copie de chaque fichier sur l'appareil. L'application s'ouvre et se lit sans Internet, sons compris.
 - `outils/hors_ligne.py` : met à jour dans `sw.js` la liste des fichiers et leurs empreintes. **À relancer après chaque modification** (`python3 outils/hors_ligne.py`) : la nouvelle version s'installe alors toute seule chez chacun, en ne retéléchargeant que les fichiers modifiés.
 - `.nojekyll` : GitHub Pages sert les fichiers tels quels.
 - **iPhone et iPad** : l'icône de l'écran d'accueil est écrite dans `index.html` (iOS 27 ne la chargeait plus et affichait une simple lettre). La barre d'état est en style `default` avec une bande opaque fixée en haut (`.bord-haut`) : sans elle, iOS 26 et 27 floutent le haut de l'application installée et laissent un vide en bas. Le guide d'installation s'adapte au navigateur (Safari, Chrome, ou une application comme Snapchat, Instagram ou Discord, d'où il faut d'abord passer dans Safari).
-- **Mises à jour automatiques** : l'application installée vérifie s'il existe une nouvelle version chaque fois qu'on la rouvre (au plus une fois par minute) et toutes les quinze minutes, si le téléphone a Internet. Si la couverture est affichée ou si l'application est en arrière-plan, la nouvelle version se charge tout de suite ; si on est en train de lire, un bandeau « Mettre à jour » s'affiche en bas, sans couper la lecture. Après chaque mise à jour, le message « La Bible vient d’être mise à jour » s’affiche ; dans Réglages, « Vérifier les mises à jour » cherche tout de suite une nouvelle version et indique la date de la version reçue.
-- **Page de couverture** : fond noir, croix blanche et « Bible », à l'ouverture de l'application (`js/couverture.js` et le module `Couverture` de `js/app.js`). Elle s'ouvre seule au bout de deux secondes et demie, ou d'un toucher ; un réglage permet de la retirer.
+- **Mises à jour** : l'application installée cherche une nouvelle version à chaque ouverture, à chaque retour dans l'application (au plus une fois par minute) et toutes les 5 minutes, si le téléphone a Internet. Dès qu'une nouvelle version arrive, le bouton « Nouvelle mise à jour faite par Mylan » apparaît en bas de l'écran ; en le touchant, la nouvelle version se charge et ses nouveautés s'affichent une à une. Rien ne se recharge sans qu'on ait touché le bouton.
+- **Journal des nouveautés** : `js/nouveautes.js`, la mise à jour la plus récente en premier. **À chaque version publiée, ajoutez une entrée en haut** (`id` + 1, date, auteur, changements) : ce sont ces lignes qui s'affichent après la mise à jour. Sans nouvelle entrée, la fenêtre indique « Petites améliorations et corrections ». Dans Réglages, « Mises à jour » permet de vérifier tout de suite et de revoir toutes les nouveautés.
 
 Le service worker et le manifeste ne sont activés que sur le site (adresse en https). La version en fichier, l'APK et l'aperçu sur claude.ai n'en dépendent pas.
 
@@ -44,7 +45,7 @@ Une mise à jour ne s'installe par-dessus l'ancienne version que si elle est sig
 - Recherche dans toute la Bible, par mot, par phrase entre guillemets ou par référence (« Jean 3:16 », « Ps 23 »).
 - 50 grandes histoires, 40 personnages, une frise du temps, 12 prières et textes célèbres.
 - Un quiz biblique de 68 questions et quatre plans de lecture (la Bible en un an, le Nouveau Testament en 90 jours…).
-- Réglages : taille du texte, police, mode jour ou nuit, page de couverture, volume, voix et vitesse, sauvegarde à copier d'un appareil à l'autre.
+- Réglages : taille du texte, police, mode jour ou nuit, volume, voix et vitesse, sauvegarde à copier d'un appareil à l'autre, mises à jour et nouveautés.
 
 ## Sources
 
