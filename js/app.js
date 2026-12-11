@@ -474,8 +474,36 @@
           toast('Toute la Bible est maintenant disponible sans internet.', 5000);
         }
       });
+      /* mises à jour : l'appli regarde s'il existe une nouvelle version à chaque fois qu'on y revient,
+         et toutes les 15 minutes ; la nouvelle version s'installe seule */
+      var surveiller = function (reg) {
+        var dernier = Date.now();
+        var voir = function () {
+          if (navigator.onLine === false) return;
+          dernier = Date.now();
+          try { var u = reg.update(); if (u && u.catch) u.catch(function () {}); } catch (e) {}
+        };
+        document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - dernier > 60000) voir(); });
+        setInterval(function () { if (!document.hidden) voir(); }, 15 * 60000);
+      };
+      var avaitVersion = !!navigator.serviceWorker.controller, recharge = false;
+      var recharger = function () { if (recharge) return; recharge = true; location.reload(); };
+      var occupe = function () { try { return !!(window.speechSynthesis && speechSynthesis.speaking); } catch (e) { return false; } };
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (!avaitVersion) { avaitVersion = true; return; }   /* toute première installation : rien à recharger */
+        /* nouvelle version prête : on l'affiche tout de suite si personne ne regarde, sinon on propose */
+        if ((document.hidden || couvertureVisible()) && !occupe()) { recharger(); return; }
+        if ($('#maj-appli')) return;
+        var b = document.createElement('div');
+        b.id = 'maj-appli'; b.className = 'maj-appli'; b.setAttribute('role', 'status');
+        b.innerHTML = '<span>Une nouvelle version de La Bible est prête.</span><button class="btn p" type="button">Mettre à jour</button>';
+        b.querySelector('button').onclick = recharger;
+        document.body.appendChild(b);
+        document.addEventListener('visibilitychange', function () { if (document.hidden && !occupe()) recharger(); });
+      });
       var inscrire = function () {
-        navigator.serviceWorker.register('sw.js').then(function () {
+        navigator.serviceWorker.register('sw.js').then(function (reg) {
+          surveiller(reg);
           if (installee || store.get('horsLigne', false)) {
             versSW('tout');
             try { var pp = navigator.storage && navigator.storage.persist && navigator.storage.persist(); if (pp && pp.catch) pp.catch(function () {}); } catch (e) {}

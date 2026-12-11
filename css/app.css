@@ -367,3 +367,6 @@ svg.i.en-ligne{width:1.25em;height:1.25em;vertical-align:-.28em}
 .guide-ios .etapes li{margin:.7em 0}
 .guide-ios .act{display:flex;gap:10px;flex-wrap:wrap}
 .guide-ios .fermer-guide{justify-content:flex-end;margin-top:14px}
+
+/* ===== nouvelle version prête ===== */
+.maj-appli{position:fixed;left:50%;bottom:calc(var(--tabs) + 14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:65;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100% - 24px);padding:10px 10px 10px 18px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:600;font-size:15px;box-shadow:var(--ombre)}
