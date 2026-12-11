@@ -327,3 +327,19 @@ select.s{height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--li
 .chip{text-decoration:none}
 .galerie img{min-height:60px}
 .sw-aucun{background:linear-gradient(135deg,transparent 45%,var(--verm) 45%,var(--verm) 55%,transparent 55%),var(--surface)!important}
+
+/* ---------- application installable (site internet) ---------- */
+.appli{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px 16px;margin:0 0 20px;position:relative;border-color:var(--lapis-soft);background:linear-gradient(var(--lapis-soft),var(--surface) 70%)}
+.appli .icone-appli{width:48px;height:48px;flex:none;align-self:flex-start}
+.appli+.hero{padding-top:0}
+.appli .t{flex:1 1 240px;padding-right:34px}
+.appli .t .sous{display:block}
+.appli .masquer{position:absolute;top:6px;right:6px;color:var(--muted)}
+.appli .act,.page-appli .act{display:flex;gap:10px;flex-wrap:wrap}
+svg.i.en-ligne{width:1.25em;height:1.25em;vertical-align:-.28em}
+.page-appli .reg p{margin:.5em 0}
+.page-appli .barre{margin:6px 0 4px}
+.lien-site{padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);font-weight:600;word-break:break-all;-webkit-user-select:all;user-select:all}
+.etapes{margin:.3em 0 0;padding-left:1.4em}
+.etapes li{margin:.45em 0}
+.ok-appli{display:flex;align-items:center;gap:8px;color:var(--lapis);font-weight:600}

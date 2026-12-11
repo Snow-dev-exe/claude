@@ -4,10 +4,22 @@ Une application pour lire toute la Bible (Ancien et Nouveau Testament) sur ordin
 
 ## Ouvrir l'application
 
+- **Par le lien (téléphone, tablette ou ordinateur)** : https://snow-dev-exe.github.io/claude/
+  Ouvrez-le dans Chrome (Android, ordinateur) ou Safari (iPhone), puis touchez « Installer » : La Bible s'ajoute à l'écran d'accueil comme une application et se copie sur l'appareil pour marcher sans Internet. La page « Installer l'application » explique chaque étape.
 - **Sur l'ordinateur** : téléchargez ce dossier, puis double-cliquez sur `index.html`. Tout fonctionne sans Internet.
   La version PC envoyée en .zip range l'application dans un dossier `app` et ajoute un fichier « Ouvrir la Bible » à double-cliquer.
 - **Sur un téléphone Android** : installez le fichier `La-Bible-en-famille.apk` (voir plus bas). Tout fonctionne sans Internet.
-- **Sur un iPhone, ou sans installer** : ouvrez le lien de l'application publiée sur claude.ai.
+
+## Application installable (site)
+
+Publié avec GitHub Pages, le site est une application installable (« PWA ») :
+
+- `manifest.webmanifest` : le nom, les couleurs et les icônes (`img/app-*.png`, `img/apple-touch-icon.png`).
+- `sw.js` : garde une copie de chaque fichier sur l'appareil. L'application s'ouvre et se lit sans Internet, sons compris.
+- `outils/hors_ligne.py` : met à jour dans `sw.js` la liste des fichiers et leurs empreintes. **À relancer après chaque modification** (`python3 outils/hors_ligne.py`) : la nouvelle version s'installe alors toute seule chez chacun, en ne retéléchargeant que les fichiers modifiés.
+- `.nojekyll` : GitHub Pages sert les fichiers tels quels.
+
+Le service worker et le manifeste ne sont activés que sur le site (adresse en https). La version en fichier, l'APK et l'aperçu sur claude.ai n'en dépendent pas.
 
 ## Version Android
 
@@ -44,4 +56,5 @@ Une mise à jour ne s'installe par-dessus l'ancienne version que si elle est sig
 - `js/livres.js`, `js/contenu.js`, `js/ambiances.js`, `js/images.js` : les livres, les histoires, le quiz, les sons et les gravures.
 - `data/text/01.js` à `66.js` : le texte biblique, un fichier par livre.
 - `img/`, `audio/`, `fonts/` : gravures, sons et polices.
+- `manifest.webmanifest`, `sw.js`, `outils/` : l'application installable (voir plus haut).
 - `android/` : la version Android (voir plus haut).

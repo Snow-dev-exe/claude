@@ -132,24 +132,24 @@
   function fermerModal() { modal.hidden = true; modalBoite.innerHTML = ''; if (modalRetour && modalRetour.focus) modalRetour.focus(); }
   modal.addEventListener('click', function (e) { if (e.target === modal || e.target.closest('[data-fermer]')) fermerModal(); });
 
-  function copier(txt) {
+  function copier(txt, msg) {
     function secours() {
       ouvrirModal('<h3>Copier le texte</h3><p class="sous">Sélectionnez le texte puis copiez-le (Ctrl+C ou appui long).</p><textarea readonly>' + esc(txt) + '</textarea><p><button class="btn" data-fermer>Fermer</button></p>',
         function (b) { var t = $('textarea', b); t.focus(); t.select(); });
     }
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(txt).then(function () { toast('Texte copié'); }, function () { if (!copierVieux(txt)) secours(); });
+        navigator.clipboard.writeText(txt).then(function () { toast(msg || 'Texte copié'); }, function () { if (!copierVieux(txt, msg)) secours(); });
         return;
       }
     } catch (e) {}
-    if (!copierVieux(txt)) secours();
+    if (!copierVieux(txt, msg)) secours();
   }
-  function copierVieux(txt) {
+  function copierVieux(txt, msg) {
     try {
       var t = document.createElement('textarea'); t.value = txt; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
       document.body.appendChild(t); t.select(); var ok = document.execCommand('copy'); t.remove();
-      if (ok) toast('Texte copié'); return ok;
+      if (ok) toast(msg || 'Texte copié'); return ok;
     } catch (e) { return false; }
   }
 
@@ -160,7 +160,17 @@
     var root = document.documentElement;
     if (R.mode === 'auto') root.removeAttribute('data-mode'); else root.setAttribute('data-mode', R.mode);
     root.style.setProperty('--taille', R.taille + 'px');
+    couleurBarre();
   }
+  function couleurBarre() {
+    var m = $('meta[name="theme-color"]'); if (!m) return;
+    var c = getComputedStyle(document.documentElement).getPropertyValue('--barre').trim();
+    if (c) m.setAttribute('content', c);
+  }
+  try {
+    var mqNuit = window.matchMedia('(prefers-color-scheme: dark)');
+    if (mqNuit.addEventListener) mqNuit.addEventListener('change', couleurBarre); else if (mqNuit.addListener) mqNuit.addListener(couleurBarre);
+  } catch (e) {}
   appliquerReglages();
 
   /* ================= sons ================= */
@@ -342,6 +352,191 @@
     return { ok: ok, lire: lire, arreter: arreter, pause: pause, voix: function () { charger(); return liste; }, etat: function () { return etat; } };
   })();
 
+  /* ================= application installable (site internet) ================= */
+  /* Ouverte depuis le site, La Bible s'installe comme une application (icône, plein écran)
+     et se copie sur l'appareil pour marcher sans internet (voir sw.js). La version fichier
+     (PC), l'APK Android et l'aperçu Claude n'utilisent rien de tout cela. */
+  var Appli = (function () {
+    var SITE = 'https://snow-dev-exe.github.io/claude/';
+    var web = /^https?:$/.test(location.protocol) && window.top === window;
+    var apk = !!window.AndroidBible;
+    function mm(q) { try { return !!(window.matchMedia && window.matchMedia(q).matches); } catch (e) { return false; } }
+    var installee = navigator.standalone === true || mm('(display-mode: standalone)') || mm('(display-mode: fullscreen)') || mm('(display-mode: minimal-ui)');
+    var ua = navigator.userAgent || '';
+    var ios = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    var android = /Android/.test(ua);
+    /* navigateurs intégrés aux applications (Snapchat, Instagram, Facebook, Discord, TikTok…) : on ne peut pas y installer */
+    var integre = /Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|Discord|TikTok|musical_ly|BytedanceWebview|MicroMessenger|Line\/|LinkedInApp|Pinterest|GSA\/|; wv\)/.test(ua);
+    var firefoxPC = /Firefox\//.test(ua) && !android && !ios;
+    var swOk = web && 'serviceWorker' in navigator;
+    var adresse = web ? location.href.replace(/[?#].*$/, '').replace(/index\.html$/, '') : SITE;
+    var invite = null, copie = null;
+    var PARTAGE = '<svg class="i en-ligne" aria-hidden="true"><use href="#i-partager"/></svg>';
+
+    function libelle() { return installee || apk ? 'Partager l’application' : 'Installer l’application'; }
+    var nav = $('#nav-appli span'); if (nav) nav.textContent = libelle();
+
+    function versSW(type) {
+      if (!swOk) return;
+      navigator.serviceWorker.ready.then(function (reg) { if (reg.active) reg.active.postMessage({ type: type }); });
+    }
+    function toutCopier() { store.set('horsLigne', true); versSW('tout'); }
+    if (web) {
+      var lien = document.createElement('link'); lien.rel = 'manifest'; lien.href = 'manifest.webmanifest';
+      document.head.appendChild(lien);
+      window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); invite = e; maj('invite'); });
+      window.addEventListener('appinstalled', function () {
+        invite = null; maj('invite');
+        toast('La Bible est installée : elle se trouve maintenant avec vos applications.', 6000);
+        toutCopier();
+      });
+    }
+    if (swOk) {
+      navigator.serviceWorker.addEventListener('message', function (e) {
+        var d = e.data || {};
+        if (d.type !== 'hors-ligne') return;
+        copie = d; maj('copie');
+        if (d.fini && d.fait === d.total && !store.get('horsLigneAnnonce', false)) {
+          store.set('horsLigneAnnonce', true);
+          toast('Toute la Bible est maintenant disponible sans internet.', 5000);
+        }
+      });
+      var inscrire = function () {
+        navigator.serviceWorker.register('sw.js').then(function () {
+          if (installee || store.get('horsLigne', false)) {
+            versSW('tout');
+            try { var pp = navigator.storage && navigator.storage.persist && navigator.storage.persist(); if (pp && pp.catch) pp.catch(function () {}); } catch (e) {}
+          } else versSW('etat');
+        }, function () { copie = { indispo: true }; maj('copie'); });
+      };
+      if (document.readyState === 'complete') inscrire(); else window.addEventListener('load', inscrire);
+    }
+
+    function installer() {
+      if (!invite) return;
+      var e = invite; invite = null;
+      try { e.prompt(); } catch (x) {}
+      maj('invite');
+    }
+    function partager() {
+      var d = { title: 'La Bible en famille', text: 'La Bible en famille : toute la Bible illustrée, à installer sur votre téléphone.', url: adresse };
+      try {
+        navigator.share(d).catch(function (err) { if (!err || err.name !== 'AbortError') copier(adresse, 'Lien copié'); });
+      } catch (e) { copier(adresse, 'Lien copié'); }
+    }
+
+    /* textes selon l'appareil */
+    function conseil() {
+      if (integre) return ios
+        ? 'Cette page s’est ouverte à l’intérieur d’une autre application. Pour installer La Bible, ouvrez-la d’abord dans Safari : menu ⋯ ou bouton Partager, puis « Ouvrir dans Safari ».'
+        : 'Cette page s’est ouverte à l’intérieur d’une autre application. Pour installer La Bible, ouvrez-la d’abord dans Chrome : menu ⋮ en haut à droite, puis « Ouvrir dans Chrome » ou « Ouvrir dans le navigateur ».';
+      if (ios) return 'Touchez ' + PARTAGE + ' Partager (sur les iPhone récents : ⋯ puis Partager), puis « Sur l’écran d’accueil ».';
+      if (android) return 'Touchez le menu ⋮ du navigateur, puis « Installer l’application » ou « Ajouter à l’écran d’accueil ».';
+      if (firefoxPC) return 'Firefox ne sait pas installer d’application : ouvrez cette page dans Chrome ou Edge.';
+      if (/Safari\//.test(ua) && !/Chrome|Chromium|Edg\//.test(ua)) return 'Dans Safari, ouvrez le menu Fichier puis choisissez « Ajouter au Dock ».';
+      return 'Cliquez sur l’icône d’installation au bout de la barre d’adresse, ou dans le menu ⋮ sur « Installer La Bible en famille ».';
+    }
+    function boutonsIntegre() {
+      var h = '';
+      if (android) h = '<a class="btn p" href="' + esc('intent://' + adresse.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end') + '">' + ic('ouvrir') + 'Ouvrir dans Chrome</a>';
+      else if (ios) h = '<a class="btn p" href="' + esc('x-safari-' + adresse) + '">' + ic('ouvrir') + 'Ouvrir dans Safari</a>';
+      return h + '<button class="btn" type="button" data-appli="copier">' + ic('copier') + 'Copier le lien</button>';
+    }
+
+    /* carte de la page d'accueil */
+    function carte() {
+      if (!web || installee || firefoxPC || store.get('carteAppli', true) === false) return '';
+      var texte, boutons;
+      if (invite) {
+        texte = 'Une icône sur l’écran d’accueil, l’ouverture en plein écran, et la lecture même sans internet.';
+        boutons = '<button class="btn p" type="button" data-appli="installer">' + ic('telecharger') + 'Installer</button>';
+      } else if (integre) {
+        texte = ios ? 'Pour l’installer, ouvrez d’abord cette page dans Safari (menu ⋯ › « Ouvrir dans Safari »).'
+          : 'Pour l’installer, ouvrez d’abord cette page dans Chrome (menu ⋮ › « Ouvrir dans Chrome »).';
+        boutons = boutonsIntegre();
+      } else { texte = conseil(); boutons = '<a class="btn" href="#installer">Comment faire ?</a>'; }
+      return '<div class="carte appli" id="carte-appli"><img class="icone-appli" src="img/icone.svg" alt="">' +
+        '<div class="t"><b>Installer l’application</b><span class="sous">' + texte + '</span></div>' +
+        '<div class="act">' + boutons + '</div>' +
+        '<button class="ib masquer" type="button" data-appli="masquer" aria-label="Masquer">' + ic('x') + '</button></div>';
+    }
+
+    /* page « Installer l'application » */
+    function blocIci() {
+      if (apk) return '<p class="ok-appli">' + ic('coche') + 'Vous utilisez déjà l’application Android : rien d’autre à installer.</p>';
+      if (!web) return '<p>Cette copie de La Bible s’ouvre depuis un fichier. Pour l’installer sur un téléphone ou une tablette, ouvrez le lien ci-dessous dans Chrome (Android) ou dans Safari (iPhone), puis suivez les étapes.</p>';
+      if (installee) return '<p class="ok-appli">' + ic('coche') + 'L’application est installée sur cet appareil.</p>';
+      if (invite) return '<p>Une icône sur l’écran d’accueil, l’ouverture en plein écran, et la lecture même sans internet.</p><p class="act"><button class="btn p" type="button" data-appli="installer">' + ic('telecharger') + 'Installer La Bible</button></p>';
+      if (integre) return '<p>' + conseil() + '</p><p class="act">' + boutonsIntegre() + '</p>';
+      return '<p>' + conseil() + '</p>';
+    }
+    function blocCopie() {
+      if (apk) return '<p class="sous">L’application Android contient déjà tout : elle fonctionne sans internet.</p>';
+      if (!web) return '<p class="sous">Cette copie est enregistrée sur l’appareil : elle fonctionne déjà sans internet.</p>';
+      if (!swOk || (copie && copie.indispo)) return '<p class="sous">Ce navigateur ne permet pas la lecture sans internet : installez l’application avec Chrome (Android) ou Safari (iPhone).</p>';
+      if (!copie) return '<p class="sous">Vérification…</p>';
+      var pc = copie.total ? Math.floor(copie.fait / copie.total * 100) : 0;
+      var mo = copie.taille ? ' (' + Math.round(copie.taille / 1e6) + ' Mo)' : '';
+      var barre = '<div class="barre"><i style="width:' + pc + '%"></i></div>';
+      var bouton = function (t) { return '<p class="act"><button class="btn" type="button" data-appli="tout">' + ic('telecharger') + t + '</button></p>'; };
+      if (copie.fait >= copie.total) return barre + '<p class="sous">' + ic('coche') + ' Tout est copié sur cet appareil : le texte, les gravures et les sons fonctionnent sans internet.</p>';
+      if (copie.enCours) return barre + '<p class="sous">Copie en cours : ' + pc + ' % (' + copie.fait + ' fichiers sur ' + copie.total + ')…</p>';
+      if (installee || store.get('horsLigne', false)) {
+        return barre + '<p class="sous">Copie arrêtée à ' + pc + ' %' + (copie.rates ? ' : vérifiez la connexion à internet.' : '.') + '</p>' + bouton('Reprendre la copie');
+      }
+      return '<p>Une fois installée, l’application copie d’elle-même le texte, les gravures et les sons sur l’appareil' + mo + '. Vous pouvez aussi le faire dès maintenant.</p>' + bouton('Tout copier maintenant');
+    }
+    function page() {
+      return '<div class="wrap narrow page-appli"><h1>' + libelle() + '</h1>' +
+        '<p class="resume">La Bible s’ajoute à l’écran d’accueil comme une vraie application : une icône, l’ouverture en plein écran, et la lecture même sans internet.</p>' +
+        '<div class="reg" style="margin-top:20px">' +
+        '<section class="carte"><h3>Sur cet appareil</h3><div id="appli-ici">' + blocIci() + '</div></section>' +
+        '<section class="carte"><h3>Envoyer à la famille</h3><p>Envoyez ce lien à vos proches (SMS, WhatsApp, Snapchat, e-mail…). Chacun l’ouvre sur son téléphone puis installe l’application.</p>' +
+        '<p class="lien-site">' + esc(adresse) + '</p><p class="act">' +
+        (navigator.share ? '<button class="btn p" type="button" data-appli="partager">' + ic('partager') + 'Partager le lien</button>' : '') +
+        '<button class="btn" type="button" data-appli="copier">' + ic('copier') + 'Copier le lien</button></p>' +
+        '<p class="sous">Si le lien s’ouvre dans Snapchat, Discord, Messenger ou Instagram, choisissez d’abord « Ouvrir dans Chrome » (ou « Ouvrir dans Safari » sur iPhone) : l’installation se fait depuis le navigateur.</p></section>' +
+        '<section class="carte"><h3>Sur un téléphone Android</h3><ol class="etapes"><li>Ouvrez le lien dans <b>Chrome</b>.</li>' +
+        '<li>Touchez <b>Installer</b> sur la page d’accueil de La Bible, ou le menu <b>⋮</b> puis « Installer l’application » (parfois « Ajouter à l’écran d’accueil »).</li>' +
+        '<li>Confirmez : l’icône <b>La Bible</b> apparaît avec vos applications.</li></ol></section>' +
+        '<section class="carte"><h3>Sur iPhone ou iPad</h3><ol class="etapes"><li>Ouvrez le lien dans <b>Safari</b>.</li>' +
+        '<li>Touchez ' + PARTAGE + ' <b>Partager</b> (sur les iPhone récents : <b>⋯</b> puis Partager).</li>' +
+        '<li>Choisissez « Sur l’écran d’accueil », puis « Ajouter ».</li></ol></section>' +
+        '<section class="carte"><h3>Sur ordinateur</h3><ol class="etapes"><li>Ouvrez le lien dans <b>Chrome</b> ou <b>Edge</b>.</li>' +
+        '<li>Cliquez sur l’icône d’installation au bout de la barre d’adresse, ou dans le menu ⋮ sur « Installer La Bible en famille ».</li></ol></section>' +
+        '<section class="carte"><h3>Sans internet</h3><div id="appli-copie">' + blocCopie() + '</div></section>' +
+        '</div></div>';
+    }
+
+    /* mise à jour de ce qui est affiché quand l'installation ou la copie avance */
+    function maj(quoi) {
+      if (typeof vue === 'undefined' || !vue) return;
+      if (quoi === 'invite' && vue.nom === 'accueil') {
+        var c = $('#carte-appli');
+        if (c) { var h = carte(); if (h) c.outerHTML = h; else c.remove(); }
+      }
+      if (vue.nom === 'installer') {
+        var z = quoi === 'invite' ? $('#appli-ici') : $('#appli-copie');
+        if (z) z.innerHTML = quoi === 'invite' ? blocIci() : blocCopie();
+      }
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-appli]') : null;
+      if (!b) return;
+      var a = b.getAttribute('data-appli');
+      if (a === 'installer') installer();
+      else if (a === 'copier') copier(adresse, 'Lien copié');
+      else if (a === 'partager') partager();
+      else if (a === 'tout') { toutCopier(); if (copie) { copie.enCours = true; copie.rates = 0; } maj('copie'); }
+      else if (a === 'masquer') {
+        store.set('carteAppli', false);
+        var c = $('#carte-appli'); if (c) c.remove();
+        toast('Vous retrouverez « Installer l’application » dans ' + (window.innerWidth >= 960 ? 'le menu de gauche.' : 'l’onglet « Plus ».'), 4500);
+      }
+    });
+    return { carte: carte, page: page, libelle: libelle, etat: function () { versSW('etat'); } };
+  })();
+
   /* ================= navigation ================= */
   var vue = { nom: '', apres: null };
   var ROUTES = {};
@@ -381,7 +576,7 @@
     var nLu = Object.keys(LU).length;
     var imAT = IMAGES.filter(function (x) { return x.r && x.r.b.n < 40; })[0], imNT = IMAGES.filter(function (x) { return x.r && x.r.b.n >= 40; })[0];
     main.innerHTML =
-      '<div class="wrap">' +
+      '<div class="wrap">' + Appli.carte() +
       '<section class="hero">' +
       '<div><span class="chip">Verset du jour</span>' +
       '<p class="verset" id="vdj">…</p><a class="ref" href="' + refHash(vref) + '">' + esc(refNom(vref)) + '</a>' +
@@ -1057,7 +1252,14 @@
     main.innerHTML = '<div class="wrap"><h1>Plus</h1><div class="plus-menu">' +
       [['favoris', 'etoile', 'Favoris et notes'], ['histoires', 'histoire', 'Grandes histoires'], ['personnages', 'gens', 'Personnages'], ['frise', 'frise', 'Frise du temps'],
        ['galerie', 'image', 'Gravures'], ['prieres', 'priere', 'Prières et textes'], ['quiz', 'quiz', 'Quiz biblique'], ['plan', 'plan', 'Plan de lecture'],
-       ['reglages', 'reglages', 'Réglages'], ['apropos', 'info', 'À propos']].map(function (x) { return '<a href="#' + x[0] + '">' + ic(x[1]) + x[2] + '</a>'; }).join('') + '</div></div>';
+       ['installer', 'telecharger', Appli.libelle()], ['reglages', 'reglages', 'Réglages'], ['apropos', 'info', 'À propos']].map(function (x) { return '<a href="#' + x[0] + '">' + ic(x[1]) + x[2] + '</a>'; }).join('') + '</div></div>';
+  };
+
+  /* ================= INSTALLER L'APPLICATION ================= */
+  ROUTES.installer = function () {
+    titre(Appli.libelle());
+    main.innerHTML = Appli.page();
+    Appli.etat();
   };
 
   /* ================= RÉGLAGES ================= */
