@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La Bible en famille</title>
+<meta name="claude:search" content="La Bible complète en français (Louis Segond 1910), illustrée par cent gravures de Gustave Doré. On y lit les 66 livres chapitre par chapitre, on surligne et annote des versets, on cherche un mot ou une référence, on écoute le texte à voix haute avec des sons d'ambiance et on joue au quiz biblique. Présentation de Bible ancienne : texte en Garamond, numéros de versets et lettrines rouges, bandeau bleu lapis. Aussi appelée Bible illustrée, Bible de famille ou lecteur biblique.">
+<meta name="description" content="La Bible complète (Louis Segond 1910), illustrée par les gravures de Gustave Doré, avec sons d'ambiance, lecture à voix haute, recherche, quiz et plan de lecture.">
+<meta name="theme-color" content="#2741a6">
+<link rel="icon" href="img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-bible" viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/><path d="M16.2 8v5M14.6 9.6h3.2"/></symbol>
+  <symbol id="i-maison" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/></symbol>
+  <symbol id="i-livres" viewBox="0 0 24 24"><path d="M5 4h4v16H5zM10 4h4v16h-4z"/><path d="m15.5 5.2 3.8-1 3.2 15.3-3.8.9z"/></symbol>
+  <symbol id="i-lire" viewBox="0 0 24 24"><path d="M12 7C10 5.5 7 5 3 5.5v12.5c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5.5C17 5 14 5.5 12 7z"/><path d="M12 7v12.5"/></symbol>
+  <symbol id="i-loupe" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/></symbol>
+  <symbol id="i-etoile" viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/></symbol>
+  <symbol id="i-crayon" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></symbol>
+  <symbol id="i-copier" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></symbol>
+  <symbol id="i-son" viewBox="0 0 24 24"><path d="M4 9.5h4l5-4v13l-5-4H4z"/><path d="M16.5 9a4.5 4.5 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></symbol>
+  <symbol id="i-muet" viewBox="0 0 24 24"><path d="M4 9.5h4l5-4v13l-5-4H4z"/><path d="m17 10 4 4M21 10l-4 4"/></symbol>
+  <symbol id="i-ecouter" viewBox="0 0 24 24"><path d="M4 13a8 8 0 0 1 16 0"/><path d="M4 13v4a2 2 0 0 0 2 2h1.5v-6H4M20 13v4a2 2 0 0 1-2 2h-1.5v-6H20"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/></symbol>
+  <symbol id="i-g" viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></symbol>
+  <symbol id="i-d" viewBox="0 0 24 24"><path d="m9.5 5 7 7-7 7"/></symbol>
+  <symbol id="i-aa" viewBox="0 0 24 24"><path d="M3 18 8 6l5 12M4.8 14h6.4"/><path d="M14.5 18l3.25-7.5L21 18M15.5 15.6h4.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4.5 3.5 3 3-2.5L20 17"/></symbol>
+  <symbol id="i-gens" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.5-3.5 2.6-5.5 5.5-5.5s5 2 5.5 5.5"/><circle cx="16.5" cy="9.5" r="2.4"/><path d="M15.5 13.6c2.6-.2 4.5 1.6 5 4.9"/></symbol>
+  <symbol id="i-frise" viewBox="0 0 24 24"><path d="M3 12h18"/><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/><path d="M6 5v3M12 16v3M18 5v3"/></symbol>
+  <symbol id="i-quiz" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6"/><circle cx="12" cy="16.9" r=".5"/></symbol>
+  <symbol id="i-plan" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/><path d="m9 14.5 2 2 4-4"/></symbol>
+  <symbol id="i-priere" viewBox="0 0 24 24"><path d="M12 3c2.5 3 3.5 5.5 3.5 7.5a3.5 3.5 0 0 1-7 0C8.5 8.5 9.5 6 12 3z"/><path d="M12 14v7M8 21h8"/></symbol>
+  <symbol id="i-reglages" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".5"/></symbol>
+  <symbol id="i-histoire" viewBox="0 0 24 24"><path d="M6 3.5h9l3 3V20.5H6z"/><path d="M9 10h6M9 13.5h6M9 17h3.5"/></symbol>
+  <symbol id="i-coche" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-corbeille" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/></symbol>
+  <symbol id="i-ouvrir" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="i-hasard" viewBox="0 0 24 24"><path d="M3 7h3c5 0 6 10 11 10h4M3 17h3c2 0 3.3-1.6 4.4-3.6M13.6 9.6C14.7 8 16 7 18 7h3"/><path d="m18.5 4.5 2.5 2.5-2.5 2.5M18.5 14.5l2.5 2.5-2.5 2.5"/></symbol>
+</svg>
+
+<header class="top">
+  <a class="brand" href="#accueil" aria-label="La Bible en famille, accueil"><svg class="i"><use href="#i-bible"/></svg><span>La Bible</span></a>
+  <button class="ib" id="btn-son" type="button" aria-pressed="false" title="Sons d'ambiance"><svg class="i"><use href="#i-muet"/></svg><span class="son-nom">Sons coupés</span></button>
+  <a class="ib" href="#recherche" aria-label="Rechercher"><svg class="i"><use href="#i-loupe"/></svg></a>
+</header>
+
+<div class="app">
+  <nav class="side" aria-label="Sommaire">
+    <a href="#accueil" data-nav="accueil"><svg class="i"><use href="#i-maison"/></svg>Accueil</a>
+    <a href="#livres" data-nav="livres"><svg class="i"><use href="#i-livres"/></svg>Les 66 livres</a>
+    <a href="#lire" data-nav="lire"><svg class="i"><use href="#i-lire"/></svg>Reprendre la lecture</a>
+    <a href="#recherche" data-nav="recherche"><svg class="i"><use href="#i-loupe"/></svg>Rechercher</a>
+    <a href="#favoris" data-nav="favoris"><svg class="i"><use href="#i-etoile"/></svg>Favoris et notes</a>
+    <h2>Découvrir</h2>
+    <a href="#histoires" data-nav="histoires"><svg class="i"><use href="#i-histoire"/></svg>Grandes histoires</a>
+    <a href="#personnages" data-nav="personnages"><svg class="i"><use href="#i-gens"/></svg>Personnages</a>
+    <a href="#frise" data-nav="frise"><svg class="i"><use href="#i-frise"/></svg>Frise du temps</a>
+    <a href="#galerie" data-nav="galerie"><svg class="i"><use href="#i-image"/></svg>Galerie de gravures</a>
+    <a href="#prieres" data-nav="prieres"><svg class="i"><use href="#i-priere"/></svg>Prières et textes</a>
+    <h2>En famille</h2>
+    <a href="#quiz" data-nav="quiz"><svg class="i"><use href="#i-quiz"/></svg>Quiz biblique</a>
+    <a href="#plan" data-nav="plan"><svg class="i"><use href="#i-plan"/></svg>Plan de lecture</a>
+    <h2>Application</h2>
+    <a href="#reglages" data-nav="reglages"><svg class="i"><use href="#i-reglages"/></svg>Réglages</a>
+    <a href="#apropos" data-nav="apropos"><svg class="i"><use href="#i-info"/></svg>À propos</a>
+  </nav>
+  <main id="main" tabindex="-1"><div class="chargement">Ouverture de la Bible…</div></main>
+</div>
+
+<nav class="tabs" aria-label="Navigation">
+  <a href="#accueil" data-nav="accueil"><svg class="i"><use href="#i-maison"/></svg>Accueil</a>
+  <a href="#livres" data-nav="livres"><svg class="i"><use href="#i-livres"/></svg>Livres</a>
+  <a href="#lire" data-nav="lire"><svg class="i"><use href="#i-lire"/></svg>Lire</a>
+  <a href="#recherche" data-nav="recherche"><svg class="i"><use href="#i-loupe"/></svg>Chercher</a>
+  <a href="#plus" data-nav="plus"><svg class="i"><use href="#i-plus"/></svg>Plus</a>
+</nav>
+
+<div class="sheet carte" id="sheet" hidden role="dialog" aria-label="Verset choisi"></div>
+<div class="player carte" id="player" hidden role="region" aria-label="Lecture à voix haute"></div>
+<div class="modal" id="modal" hidden><div class="boite" role="dialog" aria-modal="true"></div></div>
+<div class="visionneuse" id="visionneuse" hidden role="dialog" aria-modal="true" aria-label="Gravure"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/livres.js"></script>
+<script src="js/contenu.js"></script>
+<script src="js/ambiances.js"></script>
+<script src="data/chapitres.js"></script>
+<script src="js/images.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
