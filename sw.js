@@ -6,15 +6,15 @@
 'use strict';
 
 /* <liste> */
-var VERSION = '57f7a86f99bc';
-var TAILLE = 22610551;
+var VERSION = '95f3df62d080';
+var TAILLE = 22612740;
 var COEUR = ["index.html", "manifest.webmanifest", "css/app.css", "js/ambiances.js", "js/app.js", "js/contenu.js", "js/couverture.js", "js/images.js", "js/livres.js", "data/chapitres.js", "fonts/eb-garamond-latin-400-italic.woff2", "fonts/eb-garamond-latin-400-normal.woff2", "fonts/eb-garamond-latin-600-normal.woff2", "fonts/source-sans-3-latin-400-normal.woff2", "fonts/source-sans-3-latin-600-normal.woff2", "fonts/source-sans-3-latin-700-normal.woff2", "img/icone.svg"];
 var FICHIERS = [
   ["index.html", "c1109f1aad"],
   ["manifest.webmanifest", "5c12ef797d"],
   ["css/app.css", "d21621d8d9"],
   ["js/ambiances.js", "b2a4687964"],
-  ["js/app.js", "9e65e1aaa6"],
+  ["js/app.js", "d5bb44e564"],
   ["js/contenu.js", "cbe3431875"],
   ["js/couverture.js", "d3d09b455a"],
   ["js/images.js", "714e250615"],

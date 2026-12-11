@@ -464,10 +464,38 @@
         toutCopier();
       });
     }
+    var dejaLa = swOk && !!navigator.serviceWorker.controller, versionVue = false, manuel = false;
+    /* bouton des réglages : chercher tout de suite une nouvelle version */
+    function verifier(bouton) {
+      if (!swOk) return;
+      if (navigator.onLine === false) { toast('Pas d’Internet : connectez-vous pour vérifier les mises à jour.', 5000); return; }
+      if (bouton) bouton.disabled = true;
+      manuel = true;
+      navigator.serviceWorker.getRegistration().then(function (reg) {
+        if (!reg) throw new Error('aucune');
+        return reg.update().then(function () { return reg; });
+      }).then(function (reg) {
+        if (bouton) bouton.disabled = false;
+        if (reg.installing || reg.waiting) toast('Nouvelle version trouvée : elle s’installe…', 8000);
+        else { manuel = false; toast('Vous avez déjà la dernière version.', 4000); }
+      }, function () {
+        manuel = false; if (bouton) bouton.disabled = false;
+        toast('Impossible de vérifier pour le moment. Réessayez plus tard.', 5000);
+      });
+    }
     if (swOk) {
       navigator.serviceWorker.addEventListener('message', function (e) {
         var d = e.data || {};
         if (d.type !== 'hors-ligne') return;
+        /* nouvelle version reçue : on le dit une fois, après le rechargement */
+        if (d.version && !versionVue) {
+          versionVue = true;
+          var av = store.get('version', '');
+          if (av !== d.version) {
+            store.set('version', d.version); store.set('versionDate', Date.now());
+            if (av || dejaLa) setTimeout(function () { toast('La Bible vient d’être mise à jour.', 5000); }, couvertureVisible() ? 2800 : 300);
+          }
+        }
         copie = d; maj('copie');
         if (d.fini && d.fait === d.total && !store.get('horsLigneAnnonce', false)) {
           store.set('horsLigneAnnonce', true);
@@ -492,7 +520,7 @@
       navigator.serviceWorker.addEventListener('controllerchange', function () {
         if (!avaitVersion) { avaitVersion = true; return; }   /* toute première installation : rien à recharger */
         /* nouvelle version prête : on l'affiche tout de suite si personne ne regarde, sinon on propose */
-        if ((document.hidden || couvertureVisible()) && !occupe()) { recharger(); return; }
+        if (manuel || ((document.hidden || couvertureVisible()) && !occupe())) { recharger(); return; }
         if ($('#maj-appli')) return;
         var b = document.createElement('div');
         b.id = 'maj-appli'; b.className = 'maj-appli'; b.setAttribute('role', 'status');
@@ -669,7 +697,7 @@
         toast('Vous retrouverez « Installer l’application » dans ' + (window.innerWidth >= 960 ? 'le menu de gauche.' : 'l’onglet « Plus ».'), 4500);
       }
     });
-    return { carte: carte, page: page, libelle: libelle, etat: function () { versSW('etat'); } };
+    return { carte: carte, page: page, libelle: libelle, etat: function () { versSW('etat'); }, verifier: verifier, swOk: swOk };
   })();
 
   /* ================= navigation ================= */
@@ -1424,12 +1452,16 @@
         '<div class="ligne"><label for="r-vit">Vitesse<small id="r-vit-v">× ' + R.vitesse + '</small></label><input type="range" id="r-vit" min="0.6" max="1.6" step="0.1" value="' + R.vitesse + '"></div>' +
         bascule('suite', 'Continuer au chapitre suivant') + bascule('suivre', 'Faire défiler le texte pendant la lecture') +
         '<p><button class="btn" id="r-essai">' + ic('ecouter') + 'Essayer la voix</button></p>' : '<p class="sous">La lecture à voix haute n\'est pas disponible sur cet appareil ou ce navigateur.</p>') + '</section>' +
+      (Appli.swOk ? '<section class="carte"><h3>Mises à jour</h3><p class="sous">Les nouvelles versions s’installent toutes seules quand l’application est ouverte avec Internet.' +
+        (store.get('versionDate', 0) ? ' Version actuelle reçue le ' + new Date(store.get('versionDate', 0)).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) + '.' : '') +
+        '</p><p><button class="btn" type="button" id="r-maj">Vérifier les mises à jour</button></p></section>' : '') +
       '<section class="carte"><h3>Sauvegarde</h3><p class="sous">Vos favoris, notes, surlignages et chapitres lus restent sur cet appareil. Pour les transférer, copiez la sauvegarde puis collez-la sur l\'autre appareil.</p>' +
       '<p style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="r-exp">' + ic('copier') + 'Copier la sauvegarde</button><button class="btn" id="r-imp">Importer une sauvegarde</button><button class="btn r" id="r-raz">Effacer la progression</button></p></section>' +
       '</div></div>';
     $('#r-taille').oninput = function () { R.taille = +this.value; sauverR(); appliquerReglages(); $('#r-taille-v').textContent = R.taille + ' points'; };
     var rv = $('#r-vol'); if (rv) rv.oninput = function () { R.volume = +this.value; sauverR(); Son.volume(); };
     $('#r-couv').onclick = function () { Couverture.montrer(); };
+    var rm = $('#r-maj'); if (rm) rm.onclick = function () { Appli.verifier(rm); };
     var vs = $('#r-voix'); if (vs) vs.onchange = function () { R.voix = this.value; sauverR(); };
     var vt = $('#r-vit'); if (vt) vt.oninput = function () { R.vitesse = +this.value; sauverR(); $('#r-vit-v').textContent = '× ' + R.vitesse; };
     var es = $('#r-essai'); if (es) es.onclick = function () { Voix.lire([{ v: 0, texte: 'L’Éternel est mon berger : je ne manquerai de rien.' }], { titre: 'Essai de la voix' }); };
