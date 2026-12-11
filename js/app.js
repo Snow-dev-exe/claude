@@ -360,6 +360,7 @@
     var SITE = 'https://snow-dev-exe.github.io/claude/';
     var web = /^https?:$/.test(location.protocol) && window.top === window;
     var apk = !!window.AndroidBible;
+    var fichier = location.protocol === 'file:';
     function mm(q) { try { return !!(window.matchMedia && window.matchMedia(q).matches); } catch (e) { return false; } }
     var installee = navigator.standalone === true || mm('(display-mode: standalone)') || mm('(display-mode: fullscreen)') || mm('(display-mode: minimal-ui)');
     var ua = navigator.userAgent || '';
@@ -464,7 +465,7 @@
     /* page « Installer l'application » */
     function blocIci() {
       if (apk) return '<p class="ok-appli">' + ic('coche') + 'Vous utilisez déjà l’application Android : rien d’autre à installer.</p>';
-      if (!web) return '<p>Cette copie de La Bible s’ouvre depuis un fichier. Pour l’installer sur un téléphone ou une tablette, ouvrez le lien ci-dessous dans Chrome (Android) ou dans Safari (iPhone), puis suivez les étapes.</p>';
+      if (!web) return '<p>' + (fichier ? 'Cette copie de La Bible s’ouvre depuis un fichier. ' : '') + 'Pour installer La Bible sur un téléphone ou une tablette, ouvrez le lien ci-dessous dans Chrome (Android) ou dans Safari (iPhone), puis suivez les étapes.</p>';
       if (installee) return '<p class="ok-appli">' + ic('coche') + 'L’application est installée sur cet appareil.</p>';
       if (invite) return '<p>Une icône sur l’écran d’accueil, l’ouverture en plein écran, et la lecture même sans internet.</p><p class="act"><button class="btn p" type="button" data-appli="installer">' + ic('telecharger') + 'Installer La Bible</button></p>';
       if (integre) return '<p>' + conseil() + '</p><p class="act">' + boutonsIntegre() + '</p>';
@@ -472,7 +473,7 @@
     }
     function blocCopie() {
       if (apk) return '<p class="sous">L’application Android contient déjà tout : elle fonctionne sans internet.</p>';
-      if (!web) return '<p class="sous">Cette copie est enregistrée sur l’appareil : elle fonctionne déjà sans internet.</p>';
+      if (!web) return '<p class="sous">' + (fichier ? 'Cette copie est enregistrée sur l’appareil : elle fonctionne déjà sans internet.' : 'Pour lire sans internet, installez l’application depuis le lien ci-dessus.') + '</p>';
       if (!swOk || (copie && copie.indispo)) return '<p class="sous">Ce navigateur ne permet pas la lecture sans internet : installez l’application avec Chrome (Android) ou Safari (iPhone).</p>';
       if (!copie) return '<p class="sous">Vérification…</p>';
       var pc = copie.total ? Math.floor(copie.fait / copie.total * 100) : 0;
