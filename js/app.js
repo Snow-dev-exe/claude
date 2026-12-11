@@ -192,8 +192,9 @@
       if (!ancien.paused) fondu(ancien, 0, 1400, function () { ancien.pause(); });
       actif = nouveau; maj();
     }
-    function couper() {
-      [a, b].forEach(function (el) { if (!el.paused) fondu(el, 0, 700, function () { el.pause(); }); });
+    function couper(tout) {
+      /* tout : l'utilisateur coupe le son, on arrête aussi l'effet en cours (shofar…) */
+      (tout ? [a, b, fx] : [a, b]).forEach(function (el) { if (!el.paused) fondu(el, 0, 700, function () { el.pause(); }); });
       nom = null; maj();
     }
     function effet(n, vol) {
@@ -236,7 +237,7 @@
   }
   function basculerSon() {
     R.sons = !R.sons; sauverR();
-    if (R.sons) { Son.jouer(Son.voulu() || 'vent'); toast('Sons d\'ambiance activés'); } else { Son.couper(); toast('Sons coupés'); }
+    if (R.sons) { Son.jouer(Son.voulu() || 'vent'); toast('Sons d\'ambiance activés'); } else { Son.couper(true); toast('Sons coupés'); }
     Son.maj();
   }
   $('#btn-son').addEventListener('click', basculerSon);
@@ -1070,7 +1071,7 @@
     $$('[data-b]').forEach(function (cb) {
       cb.onchange = function () {
         R[cb.dataset.b] = cb.checked; sauverR();
-        if (cb.dataset.b === 'sons') { if (R.sons) Son.jouer(Son.voulu() || 'vent'); else Son.couper(); Son.maj(); }
+        if (cb.dataset.b === 'sons') { if (R.sons) Son.jouer(Son.voulu() || 'vent'); else Son.couper(true); Son.maj(); }
       };
     });
     $('#r-exp').onclick = function () {

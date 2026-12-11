@@ -10,7 +10,7 @@ Une application pour lire toute la Bible (Ancien et Nouveau Testament) sur ordin
 ## Ce qu'elle contient
 
 - Les 66 livres, 1 189 chapitres et 31 170 versets de la Bible Louis Segond 1910.
-- 100 gravures de Gustave Doré (1866), affichées à côté des chapitres qu'elles illustrent, et une galerie.
+- 102 gravures de Gustave Doré (1866), affichées à côté des chapitres qu'elles illustrent, et une galerie.
 - 13 sons d'ambiance qui changent selon le chapitre (vent du désert, mer, foule, lyre, bataille…), un cor (shofar) pour certains passages et le bruit de la page qui tourne.
 - La lecture à voix haute du chapitre, verset par verset, avec la voix de l'appareil.
 - Favoris, surlignage en quatre couleurs, notes personnelles, copie des versets.
