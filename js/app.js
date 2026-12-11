@@ -24,7 +24,7 @@
     set: function (k, v) { MEM[k] = v; try { localStorage.setItem('bible.' + k, JSON.stringify(v)); } catch (e) {} }
   };
   var DEFAUT = { taille: 21, police: 'serif', affichage: 'lignes', numeros: true, lettrine: true, mode: 'auto',
-    sons: false, volume: 0.45, effets: true, voix: '', vitesse: 1, suite: true, suivre: true };
+    sons: false, volume: 0.45, effets: true, voix: '', vitesse: 1, suite: true, suivre: true, couverture: true };
   var R = Object.assign({}, DEFAUT, store.get('reglages', {}));
   function sauverR() { store.set('reglages', R); }
   var LU = store.get('lu', {}), FAV = store.get('favoris', {}), HL = store.get('surlignages', {}), NOTES = store.get('notes', {});
@@ -164,7 +164,7 @@
   }
   function couleurBarre() {
     var m = $('meta[name="theme-color"]'); if (!m) return;
-    var c = getComputedStyle(document.documentElement).getPropertyValue('--barre').trim();
+    var c = couvertureVisible() ? '#000000' : getComputedStyle(document.documentElement).getPropertyValue('--barre').trim();
     if (c) m.setAttribute('content', c);
   }
   try {
@@ -172,6 +172,59 @@
     if (mqNuit.addEventListener) mqNuit.addEventListener('change', couleurBarre); else if (mqNuit.addListener) mqNuit.addListener(couleurBarre);
   } catch (e) {}
   appliquerReglages();
+
+  /* ================= couverture ================= */
+  /* Fond noir, croix blanche et « Bible » à l'ouverture de l'application (voir js/couverture.js).
+     Elle s'ouvre seule au bout de deux secondes et demie, ou dès qu'on la touche. */
+  function couvertureVisible() {
+    var el = document.getElementById('couverture');
+    return !!el && !document.documentElement.classList.contains('sans-couverture') && !el.classList.contains('ouvre') && !el.classList.contains('ferme');
+  }
+  var Couverture = (function () {
+    var el = document.getElementById('couverture'), minuteur = null;
+    if (!el) return { ouvrir: function () {}, montrer: function () {} };
+    el.setAttribute('data-geree', '');
+    function ouvrir() {
+      if (!couvertureVisible()) return;
+      clearTimeout(minuteur);
+      var doux = true;
+      try { doux = !window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+      if (doux) {
+        el.classList.add('ouvre');
+        setTimeout(function () { if (el.classList.contains('ouvre')) el.classList.add('ferme'); }, 950);
+      } else el.classList.add('ferme');
+      couleurBarre();
+    }
+    function armer(ms) { clearTimeout(minuteur); minuteur = setTimeout(ouvrir, ms); }
+    function montrer() {
+      document.documentElement.classList.remove('sans-couverture');
+      el.classList.remove('ouvre'); el.classList.remove('ferme');
+      couleurBarre(); armer(2600);
+    }
+    el.addEventListener('click', ouvrir);
+    el.addEventListener('wheel', function (e) { if (couvertureVisible()) { e.preventDefault(); ouvrir(); } }, { passive: false });
+    el.addEventListener('touchmove', ouvrir, { passive: true });
+    document.addEventListener('keydown', function (e) {
+      if (!couvertureVisible()) return;
+      if (/^( |Spacebar|Enter|Escape|Arrow\w+|Page\w+|Home|End)$/.test(e.key || '')) e.preventDefault();
+      ouvrir();
+    });
+    window.addEventListener('hashchange', ouvrir);
+    if (couvertureVisible()) {
+      if (document.hidden) {
+        /* page ouverte en arrière-plan : la couverture attend d'être vue */
+        document.addEventListener('visibilitychange', function vu() {
+          if (document.hidden) return;
+          document.removeEventListener('visibilitychange', vu);
+          armer(2200);
+        });
+      } else {
+        var t = window.performance && performance.now ? performance.now() : 0;
+        armer(Math.max(900, 2600 - t));
+      }
+    }
+    return { ouvrir: ouvrir, montrer: montrer };
+  })();
 
   /* ================= sons ================= */
   var Son = (function () {
@@ -212,7 +265,14 @@
       if (!R.effets || enFond) return;
       try { fx.pause(); fx.src = 'audio/' + n + '.mp3'; fx.volume = vol || 0.6; var p = fx.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
     }
-    function setDuck(d) { duck = d; if (nom && !actif.paused) fondu(actif, cible(), 500); }
+    /* iPhone et iPad : la page ne peut pas régler le volume d'un son (il reste au maximum) */
+    var volumeLibre = (function () { try { var t = new Audio(); t.volume = 0.5; return Math.abs(t.volume - 0.5) < 0.01; } catch (e) { return true; } })();
+    function setDuck(d) {
+      duck = d;
+      /* sans réglage du volume, l'ambiance se tait pendant la lecture à voix haute puis reprend */
+      if (!volumeLibre) { arrierePlan(d < 1 || document.hidden); return; }
+      if (nom && !actif.paused) fondu(actif, cible(), 500);
+    }
     function volume() { if (nom && !actif.paused) actif.volume = cible(); }
     function maj() {
       var btn = $('#btn-son'), on = !!(R.sons && nom);
@@ -251,8 +311,8 @@
         if (R.sons && voulu) jouer(voulu);
       }
     }
-    document.addEventListener('visibilitychange', function () { arrierePlan(document.hidden); });
-    return { jouer: jouer, couper: couper, effet: effet, setDuck: setDuck, volume: volume, maj: maj, arrierePlan: arrierePlan, voulu: function () { return voulu; } };
+    document.addEventListener('visibilitychange', function () { arrierePlan(document.hidden || (!volumeLibre && duck < 1)); });
+    return { jouer: jouer, couper: couper, effet: effet, setDuck: setDuck, volume: volume, volumeLibre: volumeLibre, maj: maj, arrierePlan: arrierePlan, voulu: function () { return voulu; } };
   })();
   /* appelé par la version Android quand l'appli passe en arrière-plan ou revient */
   window.__bibleArrierePlan = Son.arrierePlan;
@@ -364,15 +424,27 @@
     function mm(q) { try { return !!(window.matchMedia && window.matchMedia(q).matches); } catch (e) { return false; } }
     var installee = navigator.standalone === true || mm('(display-mode: standalone)') || mm('(display-mode: fullscreen)') || mm('(display-mode: minimal-ui)');
     var ua = navigator.userAgent || '';
-    var ios = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    var ipad = /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    var ios = ipad || /iPhone|iPod/.test(ua);
     var android = /Android/.test(ua);
     /* navigateurs intégrés aux applications (Snapchat, Instagram, Facebook, Discord, TikTok…) : on ne peut pas y installer */
-    var integre = /Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|Discord|TikTok|musical_ly|BytedanceWebview|MicroMessenger|Line\/|LinkedInApp|Pinterest|GSA\/|; wv\)/.test(ua);
+    var HOTES = [[/Snapchat/, 'Snapchat'], [/Instagram/, 'Instagram'], [/MessengerForiOS|FB_IAB\/MESSENGER|FBAN\/Messenger/, 'Messenger'],
+      [/FBAN|FBAV|FB_IAB|FBIOS/, 'Facebook'], [/Discord/, 'Discord'], [/TikTok|musical_ly|BytedanceWebview/, 'TikTok'],
+      [/WhatsApp/, 'WhatsApp'], [/LinkedInApp/, 'LinkedIn'], [/Pinterest/, 'Pinterest'], [/MicroMessenger/, 'WeChat'],
+      [/Line\//, 'LINE'], [/Telegram/, 'Telegram'], [/GSA\//, 'l’application Google']];
+    var hote = '';
+    HOTES.some(function (x) { if (x[0].test(ua)) { hote = x[1]; return true; } return false; });
+    var integre = !!hote || /; wv\)/.test(ua);
+    /* sur iPhone et iPad : Safari, ou un autre navigateur (qui passe lui aussi par « Partager ») */
+    var navIos = !ios ? '' : /CriOS/.test(ua) ? 'Chrome' : /EdgiOS/.test(ua) ? 'Edge' : /FxiOS/.test(ua) ? 'Firefox' : /OPiOS|OPT\//.test(ua) ? 'Opera' : 'Safari';
     var firefoxPC = /Firefox\//.test(ua) && !android && !ios;
     var swOk = web && 'serviceWorker' in navigator;
     var adresse = web ? location.href.replace(/[?#].*$/, '').replace(/index\.html$/, '') : SITE;
     var invite = null, copie = null;
     var PARTAGE = '<svg class="i en-ligne" aria-hidden="true"><use href="#i-partager"/></svg>';
+    var AJOUT = '<svg class="i en-ligne" aria-hidden="true"><use href="#i-ajouter"/></svg>';
+    var TROIS = '<span class="touche" aria-label="trois points">⋯</span>';
+    var INTER = '<span class="inter-ios" aria-hidden="true"></span>';
 
     function libelle() { return installee || apk ? 'Partager l’application' : 'Installer l’application'; }
     var nav = $('#nav-appli span'); if (nav) nav.textContent = libelle();
@@ -427,15 +499,41 @@
     }
 
     /* textes selon l'appareil */
+    function dans() { return hote ? 'dans ' + hote : 'à l’intérieur d’une autre application'; }
     function conseil() {
       if (integre) return ios
-        ? 'Cette page s’est ouverte à l’intérieur d’une autre application. Pour installer La Bible, ouvrez-la d’abord dans Safari : menu ⋯ ou bouton Partager, puis « Ouvrir dans Safari ».'
-        : 'Cette page s’est ouverte à l’intérieur d’une autre application. Pour installer La Bible, ouvrez-la d’abord dans Chrome : menu ⋮ en haut à droite, puis « Ouvrir dans Chrome » ou « Ouvrir dans le navigateur ».';
-      if (ios) return 'Touchez ' + PARTAGE + ' Partager (sur les iPhone récents : ⋯ puis Partager), puis « Sur l’écran d’accueil ».';
+        ? 'Cette page est ouverte ' + dans() + '. Pour installer La Bible, ouvrez-la d’abord dans Safari.'
+        : 'Cette page est ouverte ' + dans() + '. Pour installer La Bible, ouvrez-la d’abord dans Chrome : menu ⋮ en haut à droite, puis « Ouvrir dans Chrome » ou « Ouvrir dans le navigateur ».';
+      if (ios) return 'Ajoutez-la à l’écran d’accueil : une vraie icône, avec vos autres applications, qui s’ouvre en plein écran.';
       if (android) return 'Touchez le menu ⋮ du navigateur, puis « Installer l’application » ou « Ajouter à l’écran d’accueil ».';
       if (firefoxPC) return 'Firefox ne sait pas installer d’application : ouvrez cette page dans Chrome ou Edge.';
       if (/Safari\//.test(ua) && !/Chrome|Chromium|Edg\//.test(ua)) return 'Dans Safari, ouvrez le menu Fichier puis choisissez « Ajouter au Dock ».';
       return 'Cliquez sur l’icône d’installation au bout de la barre d’adresse, ou dans le menu ⋮ sur « Installer La Bible en famille ».';
+    }
+    function etapesIos() {
+      if (integre) return '<p>Cette page est ouverte ' + dans() + ' : d’ici, on ne peut pas installer d’application. Il faut d’abord l’ouvrir dans <b>Safari</b>.</p>' +
+        '<ol class="etapes"><li>Touchez <b>Ouvrir dans Safari</b> ci-dessous.</li>' +
+        '<li>Si rien ne se passe : touchez le menu ' + TROIS + ' (en haut ou en bas de l’écran), puis « Ouvrir dans Safari » ou « Ouvrir dans le navigateur ».</li>' +
+        '<li>Sinon : touchez <b>Copier le lien</b>, ouvrez l’application <b>Safari</b>, collez le lien dans la barre d’adresse et validez.</li>' +
+        '<li>Dans Safari, la page vous montrera la suite.</li></ol>' +
+        '<p class="act">' + boutonsIntegre() + '</p>';
+      if (navIos === 'Firefox') return '<p>Avec Firefox, l’icône s’affiche mal sur l’écran d’accueil. Ouvrez plutôt ce lien dans <b>Safari</b>, puis suivez les étapes qui s’afficheront.</p>' +
+        '<p class="act">' + boutonsIntegre() + '</p>';
+      var fin = '<li>L’icône <b>La Bible</b> apparaît sur l’écran d’accueil, avec vos autres applications. Ouvrez-la toujours depuis cette icône : elle s’ouvre en plein écran et marche aussi sans internet.</li></ol>';
+      var ajout = '<li>Touchez ' + AJOUT + ' <b>Sur l’écran d’accueil</b>.<small>Il est plus bas dans la liste : faites-la glisser vers le haut si besoin.</small></li>' +
+        '<li>Laissez l’interrupteur <b>Ouvrir comme app web</b> allumé ' + INTER + ', puis touchez <b>Ajouter</b>.</li>';
+      if (navIos !== 'Safari') return '<ol class="etapes">' +
+        '<li>Touchez ' + PARTAGE + ' <b>Partager</b>, dans la barre d’adresse (ou dans le menu ' + TROIS + ').</li>' + ajout + fin;
+      return '<ol class="etapes">' +
+        (ipad ? '<li>Touchez ' + PARTAGE + ' <b>Partager</b>, en haut à droite de l’écran (ou ' + TROIS + ' puis « Partager »).</li>'
+          : '<li>Touchez ' + TROIS + ' en bas à droite de l’écran, puis ' + PARTAGE + ' <b>Partager</b>.<small>Sur les iPhone plus anciens, le bouton ' + PARTAGE + ' est directement en bas de l’écran.</small></li>') +
+        ajout + fin +
+        '<p class="sous">« Sur l’écran d’accueil » n’apparaît pas ? La page est sans doute ouverte dans une autre application (Snapchat, Discord…). Ouvrez-la dans Safari : bouton ci-dessous, ou copiez le lien et collez-le dans Safari.</p>' +
+        '<p class="act">' + boutonsIntegre() + '</p>';
+    }
+    function guide() {
+      ouvrirModal('<div class="guide-ios"><h3>Installer La Bible sur ' + (ipad ? 'l’iPad' : 'l’iPhone') + '</h3>' + etapesIos() +
+        '<p class="act fermer-guide"><button class="btn" type="button" data-fermer>Fermer</button></p></div>');
     }
     function boutonsIntegre() {
       var h = '';
@@ -452,9 +550,13 @@
         texte = 'Une icône sur l’écran d’accueil, l’ouverture en plein écran, et la lecture même sans internet.';
         boutons = '<button class="btn p" type="button" data-appli="installer">' + ic('telecharger') + 'Installer</button>';
       } else if (integre) {
-        texte = ios ? 'Pour l’installer, ouvrez d’abord cette page dans Safari (menu ⋯ › « Ouvrir dans Safari »).'
+        texte = ios ? 'Pour l’installer, ouvrez d’abord cette page dans Safari' + (hote ? ' (vous êtes ' + dans() + ')' : '') + '.'
           : 'Pour l’installer, ouvrez d’abord cette page dans Chrome (menu ⋮ › « Ouvrir dans Chrome »).';
-        boutons = boutonsIntegre();
+        boutons = ios ? '<a class="btn p" href="' + esc('x-safari-' + adresse) + '">' + ic('ouvrir') + 'Ouvrir dans Safari</a><button class="btn" type="button" data-appli="guide">Comment faire ?</button>'
+          : boutonsIntegre();
+      } else if (ios) {
+        texte = conseil();
+        boutons = '<button class="btn p" type="button" data-appli="guide">' + ic('telecharger') + 'Installer</button>';
       } else { texte = conseil(); boutons = '<a class="btn" href="#installer">Comment faire ?</a>'; }
       return '<div class="carte appli" id="carte-appli"><img class="icone-appli" src="img/icone.svg" alt="">' +
         '<div class="t"><b>Installer l’application</b><span class="sous">' + texte + '</span></div>' +
@@ -468,6 +570,7 @@
       if (!web) return '<p>' + (fichier ? 'Cette copie de La Bible s’ouvre depuis un fichier. ' : '') + 'Pour installer La Bible sur un téléphone ou une tablette, ouvrez le lien ci-dessous dans Chrome (Android) ou dans Safari (iPhone), puis suivez les étapes.</p>';
       if (installee) return '<p class="ok-appli">' + ic('coche') + 'L’application est installée sur cet appareil.</p>';
       if (invite) return '<p>Une icône sur l’écran d’accueil, l’ouverture en plein écran, et la lecture même sans internet.</p><p class="act"><button class="btn p" type="button" data-appli="installer">' + ic('telecharger') + 'Installer La Bible</button></p>';
+      if (ios) return etapesIos();
       if (integre) return '<p>' + conseil() + '</p><p class="act">' + boutonsIntegre() + '</p>';
       return '<p>' + conseil() + '</p>';
     }
@@ -500,9 +603,11 @@
         '<section class="carte"><h3>Sur un téléphone Android</h3><ol class="etapes"><li>Ouvrez le lien dans <b>Chrome</b>.</li>' +
         '<li>Touchez <b>Installer</b> sur la page d’accueil de La Bible, ou le menu <b>⋮</b> puis « Installer l’application » (parfois « Ajouter à l’écran d’accueil »).</li>' +
         '<li>Confirmez : l’icône <b>La Bible</b> apparaît avec vos applications.</li></ol></section>' +
-        '<section class="carte"><h3>Sur iPhone ou iPad</h3><ol class="etapes"><li>Ouvrez le lien dans <b>Safari</b>.</li>' +
-        '<li>Touchez ' + PARTAGE + ' <b>Partager</b> (sur les iPhone récents : <b>⋯</b> puis Partager).</li>' +
-        '<li>Choisissez « Sur l’écran d’accueil », puis « Ajouter ».</li></ol></section>' +
+        '<section class="carte"><h3>Sur iPhone ou iPad</h3><ol class="etapes"><li>Ouvrez le lien dans <b>Safari</b>.<small>S’il s’ouvre dans Snapchat, Instagram ou Discord : menu ' + TROIS + ' puis « Ouvrir dans Safari », ou copiez le lien et collez-le dans Safari.</small></li>' +
+        '<li>Touchez ' + TROIS + ' en bas à droite, puis ' + PARTAGE + ' <b>Partager</b>.<small>Sur les iPhone plus anciens, ' + PARTAGE + ' est directement en bas de l’écran.</small></li>' +
+        '<li>Touchez ' + AJOUT + ' <b>Sur l’écran d’accueil</b>, laissez <b>Ouvrir comme app web</b> allumé, puis <b>Ajouter</b>.</li>' +
+        '<li>Ouvrez La Bible depuis sa nouvelle icône, comme vos autres applications.</li></ol>' +
+        '<p class="sous">Une icône « L » (une simple lettre) est apparue à la place du dessin ? C’était un défaut d’iOS 27, corrigé ici : supprimez cette icône (appui long, puis « Supprimer ») et ajoutez La Bible à nouveau.</p></section>' +
         '<section class="carte"><h3>Sur ordinateur</h3><ol class="etapes"><li>Ouvrez le lien dans <b>Chrome</b> ou <b>Edge</b>.</li>' +
         '<li>Cliquez sur l’icône d’installation au bout de la barre d’adresse, ou dans le menu ⋮ sur « Installer La Bible en famille ».</li></ol></section>' +
         '<section class="carte"><h3>Sans internet</h3><div id="appli-copie">' + blocCopie() + '</div></section>' +
@@ -526,6 +631,7 @@
       if (!b) return;
       var a = b.getAttribute('data-appli');
       if (a === 'installer') installer();
+      else if (a === 'guide') guide();
       else if (a === 'copier') copier(adresse, 'Lien copié');
       else if (a === 'partager') partager();
       else if (a === 'tout') { toutCopier(); if (copie) { copie.enCours = true; copie.rates = 0; } maj('copie'); }
@@ -1278,9 +1384,12 @@
       '<div class="ligne"><span>Mise en page</span>' + seg('affichage', [['lignes', 'Un verset par ligne'], ['continu', 'Texte suivi']]) + '</div>' +
       '<div class="ligne"><span>Police</span>' + seg('police', [['serif', 'Classique'], ['sans', 'Moderne']]) + '</div>' +
       bascule('numeros', 'Numéros de versets') + bascule('lettrine', 'Lettrine rouge en début de chapitre') + '</section>' +
-      '<section class="carte"><h3>Apparence</h3><div class="ligne"><span>Mode<small>Auto suit le réglage de l\'appareil.</small></span>' + seg('mode', [['auto', 'Auto'], ['jour', 'Jour'], ['nuit', 'Nuit']]) + '</div></section>' +
+      '<section class="carte"><h3>Apparence</h3><div class="ligne"><span>Mode<small>Auto suit le réglage de l\'appareil.</small></span>' + seg('mode', [['auto', 'Auto'], ['jour', 'Jour'], ['nuit', 'Nuit']]) + '</div>' +
+      bascule('couverture', 'Page de couverture', 'Fond noir, croix blanche et « Bible » à l’ouverture.') +
+      '<p><button class="btn" type="button" id="r-couv">' + ic('bible') + 'Voir la couverture</button></p></section>' +
       '<section class="carte"><h3>Sons</h3>' + bascule('sons', 'Sons d\'ambiance', 'Vent, mer, foule, lyre… selon le chapitre lu.') +
-      '<div class="ligne"><label for="r-vol">Volume de l\'ambiance</label><input type="range" id="r-vol" min="0" max="1" step="0.05" value="' + R.volume + '"></div>' +
+      (Son.volumeLibre ? '<div class="ligne"><label for="r-vol">Volume de l\'ambiance</label><input type="range" id="r-vol" min="0" max="1" step="0.05" value="' + R.volume + '"></div>'
+        : '<p class="sous">Sur iPhone et iPad, réglez le volume avec les boutons du téléphone. Pendant la lecture à voix haute, l’ambiance se met en pause.</p>') +
       bascule('effets', 'Effets sonores', 'Page qui tourne, cor (shofar), quiz.') + '</section>' +
       '<section class="carte"><h3>Lecture à voix haute</h3>' +
       (Voix.ok ? '<div class="ligne"><label for="r-voix">Voix</label><select class="s" id="r-voix"><option value="">Automatique</option>' + voix.map(function (v) { return '<option' + (v.name === R.voix ? ' selected' : '') + '>' + esc(v.name) + '</option>'; }).join('') + '</select></div>' +
@@ -1291,7 +1400,8 @@
       '<p style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="r-exp">' + ic('copier') + 'Copier la sauvegarde</button><button class="btn" id="r-imp">Importer une sauvegarde</button><button class="btn r" id="r-raz">Effacer la progression</button></p></section>' +
       '</div></div>';
     $('#r-taille').oninput = function () { R.taille = +this.value; sauverR(); appliquerReglages(); $('#r-taille-v').textContent = R.taille + ' points'; };
-    $('#r-vol').oninput = function () { R.volume = +this.value; sauverR(); Son.volume(); };
+    var rv = $('#r-vol'); if (rv) rv.oninput = function () { R.volume = +this.value; sauverR(); Son.volume(); };
+    $('#r-couv').onclick = function () { Couverture.montrer(); };
     var vs = $('#r-voix'); if (vs) vs.onchange = function () { R.voix = this.value; sauverR(); };
     var vt = $('#r-vit'); if (vt) vt.oninput = function () { R.vitesse = +this.value; sauverR(); $('#r-vit-v').textContent = '× ' + R.vitesse; };
     var es = $('#r-essai'); if (es) es.onclick = function () { Voix.lire([{ v: 0, texte: 'L’Éternel est mon berger : je ne manquerai de rien.' }], { titre: 'Essai de la voix' }); };

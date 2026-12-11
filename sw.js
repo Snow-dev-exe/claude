@@ -6,16 +6,17 @@
 'use strict';
 
 /* <liste> */
-var VERSION = '685dc1a82efa';
-var TAILLE = 22589508;
-var COEUR = ["index.html", "manifest.webmanifest", "css/app.css", "js/ambiances.js", "js/app.js", "js/contenu.js", "js/images.js", "js/livres.js", "data/chapitres.js", "fonts/eb-garamond-latin-400-italic.woff2", "fonts/eb-garamond-latin-400-normal.woff2", "fonts/eb-garamond-latin-600-normal.woff2", "fonts/source-sans-3-latin-400-normal.woff2", "fonts/source-sans-3-latin-600-normal.woff2", "fonts/source-sans-3-latin-700-normal.woff2", "img/icone.svg"];
+var VERSION = '56bbbc2331a5';
+var TAILLE = 22608166;
+var COEUR = ["index.html", "manifest.webmanifest", "css/app.css", "js/ambiances.js", "js/app.js", "js/contenu.js", "js/couverture.js", "js/images.js", "js/livres.js", "data/chapitres.js", "fonts/eb-garamond-latin-400-italic.woff2", "fonts/eb-garamond-latin-400-normal.woff2", "fonts/eb-garamond-latin-600-normal.woff2", "fonts/source-sans-3-latin-400-normal.woff2", "fonts/source-sans-3-latin-600-normal.woff2", "fonts/source-sans-3-latin-700-normal.woff2", "img/icone.svg"];
 var FICHIERS = [
-  ["index.html", "0e8730b6e7"],
-  ["manifest.webmanifest", "d71482454e"],
-  ["css/app.css", "43b5fbdb17"],
+  ["index.html", "c1109f1aad"],
+  ["manifest.webmanifest", "5c12ef797d"],
+  ["css/app.css", "39b9fc887d"],
   ["js/ambiances.js", "b2a4687964"],
-  ["js/app.js", "c6db62604c"],
+  ["js/app.js", "59f85545f4"],
   ["js/contenu.js", "cbe3431875"],
+  ["js/couverture.js", "d3d09b455a"],
   ["js/images.js", "714e250615"],
   ["js/livres.js", "2f84e84bfa"],
   ["data/chapitres.js", "9fed119596"],

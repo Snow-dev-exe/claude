@@ -14,10 +14,12 @@ Une application pour lire toute la Bible (Ancien et Nouveau Testament) sur ordin
 
 Publié avec GitHub Pages, le site est une application installable (« PWA ») :
 
-- `manifest.webmanifest` : le nom, les couleurs et les icônes (`img/app-*.png`, `img/apple-touch-icon.png`).
+- `manifest.webmanifest` : le nom, les couleurs et les icônes (`img/app-*.png`). L'écran de lancement est noir, comme la couverture.
 - `sw.js` : garde une copie de chaque fichier sur l'appareil. L'application s'ouvre et se lit sans Internet, sons compris.
 - `outils/hors_ligne.py` : met à jour dans `sw.js` la liste des fichiers et leurs empreintes. **À relancer après chaque modification** (`python3 outils/hors_ligne.py`) : la nouvelle version s'installe alors toute seule chez chacun, en ne retéléchargeant que les fichiers modifiés.
 - `.nojekyll` : GitHub Pages sert les fichiers tels quels.
+- **iPhone et iPad** : l'icône de l'écran d'accueil est écrite dans `index.html` (iOS 27 ne la chargeait plus et affichait une simple lettre). La barre d'état est en style `default` avec une bande opaque fixée en haut (`.bord-haut`) : sans elle, iOS 26 et 27 floutent le haut de l'application installée et laissent un vide en bas. Le guide d'installation s'adapte au navigateur (Safari, Chrome, ou une application comme Snapchat, Instagram ou Discord, d'où il faut d'abord passer dans Safari).
+- **Page de couverture** : fond noir, croix blanche et « Bible », à l'ouverture de l'application (`js/couverture.js` et le module `Couverture` de `js/app.js`). Elle s'ouvre seule au bout de deux secondes et demie, ou d'un toucher ; un réglage permet de la retirer.
 
 Le service worker et le manifeste ne sont activés que sur le site (adresse en https). La version en fichier, l'APK et l'aperçu sur claude.ai n'en dépendent pas.
 
@@ -41,7 +43,7 @@ Une mise à jour ne s'installe par-dessus l'ancienne version que si elle est sig
 - Recherche dans toute la Bible, par mot, par phrase entre guillemets ou par référence (« Jean 3:16 », « Ps 23 »).
 - 50 grandes histoires, 40 personnages, une frise du temps, 12 prières et textes célèbres.
 - Un quiz biblique de 68 questions et quatre plans de lecture (la Bible en un an, le Nouveau Testament en 90 jours…).
-- Réglages : taille du texte, police, mode jour ou nuit, volume, voix et vitesse, sauvegarde à copier d'un appareil à l'autre.
+- Réglages : taille du texte, police, mode jour ou nuit, page de couverture, volume, voix et vitesse, sauvegarde à copier d'un appareil à l'autre.
 
 ## Sources
 
