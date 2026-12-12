@@ -6,19 +6,19 @@
 'use strict';
 
 /* <liste> */
-var VERSION = 'f196a31ec298';
-var TAILLE = 22697019;
+var VERSION = 'cec4e34794a3';
+var TAILLE = 22724894;
 var COEUR = ["index.html", "manifest.webmanifest", "css/app.css", "js/ambiances.js", "js/app.js", "js/contenu.js", "js/images.js", "js/livres.js", "js/nouveautes.js", "data/chapitres.js", "fonts/alegreya-latin-400-italic.woff2", "fonts/alegreya-latin-400-normal.woff2", "fonts/alegreya-latin-500-normal.woff2", "fonts/alegreya-latin-700-normal.woff2", "fonts/alegreya-sans-latin-400-normal.woff2", "fonts/alegreya-sans-latin-500-normal.woff2", "fonts/alegreya-sans-latin-700-normal.woff2", "fonts/alegreya-sc-latin-500-normal.woff2", "img/icone.svg"];
 var FICHIERS = [
   ["index.html", "bed4a9a8c9"],
   ["manifest.webmanifest", "dc331a03a9"],
-  ["css/app.css", "a49fb08999"],
+  ["css/app.css", "c920d27682"],
   ["js/ambiances.js", "b2a4687964"],
-  ["js/app.js", "7249ee0e1c"],
+  ["js/app.js", "70a7553f7b"],
   ["js/contenu.js", "cbe3431875"],
   ["js/images.js", "714e250615"],
   ["js/livres.js", "2f84e84bfa"],
-  ["js/nouveautes.js", "b672291e7a"],
+  ["js/nouveautes.js", "2a156b3719"],
   ["data/chapitres.js", "9fed119596"],
   ["fonts/alegreya-latin-400-italic.woff2", "9be8976a11"],
   ["fonts/alegreya-latin-400-normal.woff2", "7cbcf38a5e"],

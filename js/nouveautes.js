@@ -6,6 +6,13 @@
    « ios » et « android » sont des précisions montrées seulement sur ces téléphones,
    « lien » mène à l'endroit qui a changé (par exemple '#reglages'). */
 window.BIBLE_NOUVEAUTES = [
+  { id: 4, date: '2026-12-12', auteur: 'Mylan', changements: [
+    { texte: 'La Bible passe en 3D : sur l’accueil, une vraie Bible en relief, reliée de cuir avec ses tranches dorées. Elle suit la souris, on peut la faire tourner du doigt, et elle s’ouvre quand on la touche, sur le récit de la gravure du jour.', lien: '#accueil' },
+    { texte: 'Les 66 livres sont maintenant de vrais volumes, rangés sur des étagères en bois. Touchez-en un : il se tourne vers vous.', lien: '#livres' },
+    { texte: 'En lisant, la page tourne comme une vraie feuille quand on passe au chapitre suivant ou précédent.', lien: '#lire' },
+    'Les boutons et les médaillons d’or sont en relief : ils s’enfoncent quand on appuie.',
+    { texte: 'Si le téléphone est lent, on peut couper ces animations dans Réglages (« Animations 3D »).', lien: '#reglages' }
+  ] },
   { id: 3, date: '2026-12-12', auteur: 'Mylan', changements: [
     'Nouveau décor : La Bible prend l’allure d’une Bible d’église, reliée de cuir brun avec des filets dorés, des titres rouges et une nouvelle écriture, plus agréable à lire le jour comme la nuit.',
     { texte: 'Les catégories changent aussi : les 66 livres sont rangés comme des volumes de cuir de couleur, l’accueil a des médaillons, et le menu « Plus » est classé par thèmes.', lien: '#livres' },

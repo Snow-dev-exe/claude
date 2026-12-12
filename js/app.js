@@ -24,7 +24,7 @@
     set: function (k, v) { MEM[k] = v; try { localStorage.setItem('bible.' + k, JSON.stringify(v)); } catch (e) {} }
   };
   var DEFAUT = { taille: 21, police: 'serif', affichage: 'lignes', numeros: true, lettrine: true, mode: 'auto',
-    sons: false, volume: 0.45, effets: true, voix: '', vitesse: 0.9, suite: true, suivre: true };
+    sons: false, volume: 0.45, effets: true, voix: '', vitesse: 0.9, suite: true, suivre: true, anim3d: true };
   var R = Object.assign({}, DEFAUT, store.get('reglages', {}));
   function sauverR() { store.set('reglages', R); }
   /* version 3 : lecture un peu plus posée (0,9 au lieu de 1) pour ceux qui n'avaient pas changé la vitesse */
@@ -190,8 +190,14 @@
   function appliquerReglages() {
     var root = document.documentElement;
     if (R.mode === 'auto') root.removeAttribute('data-mode'); else root.setAttribute('data-mode', R.mode);
+    if (R.anim3d === false) root.setAttribute('data-anim', 'non'); else root.removeAttribute('data-anim');
     root.style.setProperty('--taille', R.taille + 'px');
     couleurBarre();
+  }
+  /* animations 3D (Bible qui bouge et s'ouvre, page qui tourne) : réglage, et « réduire les animations » de l'appareil */
+  function anime3d() {
+    if (R.anim3d === false) return false;
+    try { return !window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return true; }
   }
   function couleurBarre() {
     var m = $('meta[name="theme-color"]'); if (!m) return;
@@ -884,6 +890,142 @@
     return { carte: carte, page: page, pageIcone: pageIcone, libelle: libelle, etat: function () { versSW('etat'); }, verifier: verifier, swOk: swOk };
   })();
 
+  /* ================= la Bible en 3D (accueil) ================= */
+  /* Une reliure de cuir dessinée en CSS 3D. Elle suit la souris ; sur téléphone on la fait tourner du doigt.
+     Touchée, elle se tourne vers vous, le plat s'ouvre, puis le récit de la gravure du jour s'affiche. */
+  var Bible3D = (function () {
+    var entreeFaite = false;
+    var survol = false;
+    try { survol = window.matchMedia('(hover: hover) and (pointer: fine)').matches; } catch (e) {}
+    function html(im) {
+      var dest = im && im.r ? '#' + im.r.b.slug + '-' + im.r.ch : '#lire';
+      var nomRef = im && im.r ? refNom({ b: im.r.b, ch: im.r.ch }) : '';
+      return '<figure class="b3"><div class="b3-scene"><i class="b3-ombre"></i>' +
+        '<a class="b3-objet" href="' + dest + '" aria-label="Ouvrir la Bible' + (nomRef ? ' : ' + esc(nomRef) : '') + '">' +
+        '<i class="b3-f b3-dos"></i><i class="b3-f b3-dos-d"></i><i class="b3-f b3-dos-h"></i><i class="b3-ruban"></i>' +
+        '<span class="b3-f b3-page"><i class="b3-p-croix"></i><b>La Sainte Bible</b><small>Ancien et Nouveau Testament</small><em>Louis Segond, 1910</em></span>' +
+        '<i class="b3-f b3-tranche"></i><i class="b3-f b3-dessus"></i><i class="b3-f b3-plat-d"></i><i class="b3-f b3-plat-h"></i>' +
+        '<span class="b3-plat"><span class="b3-f b3-recto"><i class="b3-croix"></i>' +
+        (im ? '<span class="b3-vignette"><img src="' + esc(im.f) + '" alt=""></span>' : '') +
+        '<span class="b3-titre">Sainte Bible</span><i class="b3-reflet"></i></span><span class="b3-f b3-verso"></span></span>' +
+        '</a></div>' +
+        '<figcaption><span class="b3-aide">' + (survol ? 'Cliquez sur la Bible pour l’ouvrir' : 'Touchez la Bible pour l’ouvrir') + '</span>' +
+        (im ? '<button type="button" class="b3-gravure" data-img="' + im.i + '" title="Agrandir la gravure">' + legende(im) + '</button>' +
+          (im.r ? ' · <a href="' + refHash(im.r) + '">' + esc(nomRef) + '</a>' : '') : '') +
+        '</figcaption></figure>';
+    }
+    function monter() {
+      var fig = $('.b3', main); if (!fig) return;
+      var obj = $('.b3-objet', fig), scene = $('.b3-scene', fig), zone = $('.hero', main) || fig;
+      var cur = { x: 0, y: 0 }, cible = { x: 0, y: 0 }, raf = 0, pret = true, ouverte = false, appui = null, glisse = false;
+      if (!entreeFaite && anime3d()) {
+        pret = false; fig.classList.add('b3-entree');
+        var finEntree = function () { pret = true; fig.classList.remove('b3-entree'); };
+        obj.addEventListener('animationend', function (e) { if (e.target === obj) finEntree(); });
+        setTimeout(finEntree, 1700);
+      }
+      entreeFaite = true;
+      function borne(v, m) { return Math.max(-m, Math.min(m, v)); }
+      function poser() {
+        obj.style.transform = 'rotateX(' + (-12 - cur.y * 9).toFixed(2) + 'deg) rotateY(' + (-31 + cur.x * 14).toFixed(2) + 'deg)';
+        obj.style.setProperty('--lum', cur.x.toFixed(3));
+      }
+      function boucle() {
+        raf = 0; if (ouverte) return;
+        cur.x += (cible.x - cur.x) * 0.12; cur.y += (cible.y - cur.y) * 0.12;
+        if (Math.abs(cible.x - cur.x) < 0.003 && Math.abs(cible.y - cur.y) < 0.003) { cur.x = cible.x; cur.y = cible.y; }
+        poser();
+        if (cur.x !== cible.x || cur.y !== cible.y) raf = requestAnimationFrame(boucle);
+      }
+      function relancer() { if (!raf && !ouverte) raf = requestAnimationFrame(boucle); }
+      function lacher() { if (!appui) return; appui = null; cible.x = 0; cible.y = 0; relancer(); }
+      /* souris : la Bible se tourne vers elle */
+      zone.addEventListener('pointermove', function (e) {
+        if (!pret || ouverte || !anime3d()) return;
+        if (e.pointerType === 'mouse') {
+          var r = scene.getBoundingClientRect();
+          cible.x = borne((e.clientX - r.left - r.width / 2) / 320, 1);
+          cible.y = borne((e.clientY - r.top - r.height / 2) / 320, 1);
+          relancer();
+        } else if (appui) {
+          /* doigt : glisser de côté fait tourner la Bible */
+          var dx = e.clientX - appui.x;
+          if (Math.abs(dx) > 10) glisse = true;
+          if (glisse) { cible.x = borne(appui.c + dx / 110, 1.9); cible.y = 0; relancer(); }
+        }
+      });
+      zone.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { cible.x = 0; cible.y = 0; relancer(); } });
+      obj.addEventListener('pointerdown', function (e) {
+        glisse = false;
+        if (e.pointerType === 'mouse' || !pret || ouverte) return;
+        appui = { x: e.clientX, c: cur.x };
+        try { obj.setPointerCapture(e.pointerId); } catch (er) {}
+      });
+      obj.addEventListener('pointerup', lacher);
+      obj.addEventListener('pointercancel', lacher);
+      obj.addEventListener('lostpointercapture', lacher);
+      obj.addEventListener('click', function (e) {
+        if (glisse) { e.preventDefault(); glisse = false; return; }
+        if (ouverte) { e.preventDefault(); return; }
+        if (!anime3d()) return;
+        e.preventDefault();
+        ouvrir(obj.getAttribute('href'));
+      });
+      function ouvrir(dest) {
+        ouverte = true;
+        if (raf) { cancelAnimationFrame(raf); raf = 0; }
+        fig.classList.remove('b3-entree');
+        fig.classList.add('ouvre');
+        obj.style.transform = 'translateX(calc(var(--w) * .42)) translateZ(-50px) rotateX(-6deg) rotateY(-12deg)';
+        Son.effet('page', 0.3);
+        setTimeout(function () { if (vue.nom === 'accueil' && document.body.contains(fig)) main.classList.add('part'); }, 600);
+        setTimeout(function () {
+          if (vue.nom === 'accueil' && document.body.contains(fig)) location.hash = dest;
+          else main.classList.remove('part');
+        }, 830);
+      }
+    }
+    return { html: html, monter: monter };
+  })();
+
+  /* ================= la page qui tourne (lecture) ================= */
+  /* Avant d'afficher le nouveau chapitre, on garde une copie de la page visible ; elle se soulève
+     et tourne comme une feuille (vers la gauche pour la suite, vers la droite pour revenir). */
+  var Feuille = {
+    prendre: function (suivant) {
+      if (!anime3d()) return null;
+      var lec = $('.lecture', main), barre = $('.lect-barre', main);
+      if (!lec || !$('#versets .v', lec)) return null;
+      var m = main.getBoundingClientRect(), r = lec.getBoundingClientRect();
+      var haut = barre ? barre.getBoundingClientRect().bottom : Math.max(m.top, 0), bas = window.innerHeight;
+      if (r.bottom <= haut || r.top >= bas || m.width < 50) return null;
+      var copie = lec.cloneNode(true);
+      $$('[id]', copie).forEach(function (x) { x.removeAttribute('id'); });
+      /* sur grand écran, la gravure reste collée en haut : on la garde où elle est */
+      var pl = $('.planche', lec), plc = $('.planche', copie);
+      if (pl && plc && getComputedStyle(pl).position === 'sticky') {
+        var pr = pl.getBoundingClientRect();
+        plc.style.cssText = 'position:absolute;margin:0;left:' + (pr.left - r.left) + 'px;top:' + (pr.top - r.top) + 'px;width:' + pr.width + 'px';
+      }
+      return function () {
+        $$('.tourne').forEach(function (x) { x.remove(); });
+        var t = document.createElement('div');
+        t.className = 'tourne ' + (suivant ? 'suiv' : 'prec');
+        t.setAttribute('aria-hidden', 'true');
+        t.style.cssText = 'left:' + m.left + 'px;top:' + haut + 'px;width:' + m.width + 'px;height:' + Math.max(0, bas - haut) + 'px';
+        var f = document.createElement('div');
+        f.className = 'feuille';
+        copie.style.cssText = 'position:absolute;margin:0;left:' + (r.left - m.left) + 'px;top:' + (r.top - haut) + 'px;width:' + r.width + 'px';
+        f.appendChild(copie); t.appendChild(f); document.body.appendChild(t);
+        void t.offsetWidth;
+        t.classList.add('go');
+        var fini = function () { if (t.parentNode) t.parentNode.removeChild(t); };
+        f.addEventListener('animationend', function (e) { if (e.target === f) fini(); });
+        setTimeout(fini, 1200);
+      };
+    }
+  };
+
   /* ================= navigation ================= */
   var vue = { nom: '', apres: null };
   var ROUTES = {};
@@ -905,9 +1047,19 @@
     }
     var navNom = nom === 'livre' ? 'livres' : (nom === 'lecteur' ? 'lire' : nom);
     $$('[data-nav]').forEach(function (a) { a.classList.toggle('on', a.dataset.nav === navNom); if (a.dataset.nav === navNom) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    /* d'un chapitre à l'autre : on garde une image de la page pour la faire tourner */
+    var tourner = null;
+    if (nom === 'lecteur' && vue.nom === 'lecteur' && lecteur && (arg.b !== lecteur.b || arg.ch !== lecteur.ch)) {
+      tourner = Feuille.prendre(arg.b.n * 1000 + arg.ch > lecteur.b.n * 1000 + lecteur.ch);
+    }
     vue.nom = nom;
     ROUTES[nom](arg);
     if (!(nom === 'lecteur' && arg.v)) window.scrollTo(0, 0);
+    if (tourner) tourner();
+    if (main.classList.contains('part')) {
+      main.classList.remove('part'); main.classList.add('fondu');
+      setTimeout(function () { main.classList.remove('fondu'); }, 450);
+    }
   }
   window.addEventListener('hashchange', route);
 
@@ -930,7 +1082,7 @@
       '<div class="actions"><a class="btn p" href="#' + vref.b.slug + '-' + vref.ch + '">' + ic('lire') + 'Lire le chapitre</a>' +
       '<button class="btn" id="vdj-ecouter">' + ic('ecouter') + 'Écouter</button>' +
       '<a class="btn" href="#' + BOOKS[Math.floor(Math.random() * 66)].slug + '-1" id="hasard">' + ic('hasard') + 'Un passage au hasard</a></div></div>' +
-      (im ? '<figure class="planche"><img src="' + esc(im.f) + '" alt="' + esc(im.t) + '" data-img="' + im.i + '"><figcaption>' + legende(im) + ' · <a href="' + refHash(im.r) + '">' + esc(refNom({ b: im.r.b, ch: im.r.ch })) + '</a></figcaption></figure>' : '') +
+      Bible3D.html(im) +
       '</section>' +
       (posB ? '<div class="reprendre carte signet"><div class="t"><b>Reprendre la lecture</b><br><span class="sous">' + esc(posB.nom + ' ' + pos.ch) + '</span></div><a class="btn p" href="#' + pos.slug + '-' + pos.ch + '">' + ic('lire') + 'Continuer</a></div>' : '') +
       '<div class="test">' +
@@ -948,6 +1100,7 @@
       '<div class="barre" style="margin-top:8px"><i style="width:' + (nLu / TOTAL_CH * 100).toFixed(1) + '%"></i></div></div><a class="btn" href="#plan">' + ic('plan') + 'Plan de lecture</a></div>' +
       '</div>';
     $$('[data-test]').forEach(function (a) { a.addEventListener('click', function () { store.set('filtreLivres', a.dataset.test); }); });
+    Bible3D.monter();
     versets(vref).then(function (vs) {
       var t = vs.map(function (x) { return x[1]; }).join(' ');
       var el = $('#vdj'); if (el) el.textContent = '« ' + t + ' »';
@@ -975,8 +1128,8 @@
         }
         var lus = 0; for (var c = 1; c <= b.nb; c++) if (LU[cle(b, c)]) lus++;
         /* titre du volume : « 1 Thessaloniciens » ne se coupe qu'en « 1 Thessalo-niciens » */
-        html += '<a class="livre carte" href="#livre-' + b.slug + '"><b>' + esc(b.nom).replace(/^(\d) /, '$1\u00a0').replace('Thessaloniciens', 'Thessalo\u00adniciens') + '</b><span>' + pluriel(b.nb, 'chapitre') + (lus ? ' · ' + lus + ' lu' + (lus > 1 ? 's' : '') : '') + '</span>' +
-          (lus ? '<div class="barre"><i style="width:' + (lus / b.nb * 100) + '%"></i></div>' : '') + '</a>';
+        html += '<a class="livre" href="#livre-' + b.slug + '"><span class="vol"><span class="plat"><b>' + esc(b.nom).replace(/^(\d) /, '$1\u00a0').replace('Thessaloniciens', 'Thessalo\u00adniciens') + '</b><span class="nb">' + pluriel(b.nb, 'chapitre') + (lus ? ' · ' + lus + ' lu' + (lus > 1 ? 's' : '') : '') + '</span>' +
+          (lus ? '<span class="barre"><i style="width:' + (lus / b.nb * 100) + '%"></i></span>' : '') + '</span><i class="tr"></i></span></a>';
       });
       $('#liste-livres').innerHTML = html + '</div>';
     }
@@ -1655,6 +1808,7 @@
       '<div class="ligne"><span>Police</span>' + seg('police', [['serif', 'Classique'], ['sans', 'Moderne']]) + '</div>' +
       bascule('numeros', 'Numéros de versets') + bascule('lettrine', 'Lettrine rouge en début de chapitre') + '</section>' +
       '<section class="carte"><h3>Apparence</h3><div class="ligne"><span>Mode<small>Auto suit le réglage de l\'appareil.</small></span>' + seg('mode', [['auto', 'Auto'], ['jour', 'Jour'], ['nuit', 'Nuit']]) + '</div>' +
+      bascule('anim3d', 'Animations 3D', 'La Bible de l’accueil qui bouge et s’ouvre, les pages qui tournent. À couper si le téléphone est lent.') +
       '</section>' +
       '<section class="carte"><h3>Sons</h3>' + bascule('sons', 'Sons d\'ambiance', 'Vent, mer, foule, lyre… selon le chapitre lu.') +
       (Son.volumeLibre ? '<div class="ligne"><label for="r-vol">Volume de l\'ambiance</label><input type="range" id="r-vol" min="0" max="1" step="0.05" value="' + R.volume + '"></div>'
@@ -1694,6 +1848,7 @@
       cb.onchange = function () {
         R[cb.dataset.b] = cb.checked; sauverR();
         if (cb.dataset.b === 'sons') { if (R.sons) Son.jouer(Son.voulu() || 'vent'); else Son.couper(true); Son.maj(); }
+        if (cb.dataset.b === 'anim3d') appliquerReglages();
       };
     });
     $('#r-exp').onclick = function () { copier(texteSauvegarde(), 'Sauvegarde copiée'); };
