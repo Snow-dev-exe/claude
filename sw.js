@@ -6,26 +6,28 @@
 'use strict';
 
 /* <liste> */
-var VERSION = 'e4a60e5cb959';
-var TAILLE = 22596646;
-var COEUR = ["index.html", "manifest.webmanifest", "css/app.css", "js/ambiances.js", "js/app.js", "js/contenu.js", "js/images.js", "js/livres.js", "js/nouveautes.js", "data/chapitres.js", "fonts/eb-garamond-latin-400-italic.woff2", "fonts/eb-garamond-latin-400-normal.woff2", "fonts/eb-garamond-latin-600-normal.woff2", "fonts/source-sans-3-latin-400-normal.woff2", "fonts/source-sans-3-latin-600-normal.woff2", "fonts/source-sans-3-latin-700-normal.woff2", "img/icone.svg"];
+var VERSION = 'f196a31ec298';
+var TAILLE = 22697019;
+var COEUR = ["index.html", "manifest.webmanifest", "css/app.css", "js/ambiances.js", "js/app.js", "js/contenu.js", "js/images.js", "js/livres.js", "js/nouveautes.js", "data/chapitres.js", "fonts/alegreya-latin-400-italic.woff2", "fonts/alegreya-latin-400-normal.woff2", "fonts/alegreya-latin-500-normal.woff2", "fonts/alegreya-latin-700-normal.woff2", "fonts/alegreya-sans-latin-400-normal.woff2", "fonts/alegreya-sans-latin-500-normal.woff2", "fonts/alegreya-sans-latin-700-normal.woff2", "fonts/alegreya-sc-latin-500-normal.woff2", "img/icone.svg"];
 var FICHIERS = [
-  ["index.html", "1cacd0a624"],
-  ["manifest.webmanifest", "d53a804d8d"],
-  ["css/app.css", "bbad59f606"],
+  ["index.html", "bed4a9a8c9"],
+  ["manifest.webmanifest", "dc331a03a9"],
+  ["css/app.css", "a49fb08999"],
   ["js/ambiances.js", "b2a4687964"],
-  ["js/app.js", "3eea9c28aa"],
+  ["js/app.js", "7249ee0e1c"],
   ["js/contenu.js", "cbe3431875"],
   ["js/images.js", "714e250615"],
   ["js/livres.js", "2f84e84bfa"],
-  ["js/nouveautes.js", "8650eb899c"],
+  ["js/nouveautes.js", "b672291e7a"],
   ["data/chapitres.js", "9fed119596"],
-  ["fonts/eb-garamond-latin-400-italic.woff2", "fc5851c446"],
-  ["fonts/eb-garamond-latin-400-normal.woff2", "912929dba0"],
-  ["fonts/eb-garamond-latin-600-normal.woff2", "6a195b7e4f"],
-  ["fonts/source-sans-3-latin-400-normal.woff2", "0f73f35e08"],
-  ["fonts/source-sans-3-latin-600-normal.woff2", "14527d193b"],
-  ["fonts/source-sans-3-latin-700-normal.woff2", "ae35266f2a"],
+  ["fonts/alegreya-latin-400-italic.woff2", "9be8976a11"],
+  ["fonts/alegreya-latin-400-normal.woff2", "7cbcf38a5e"],
+  ["fonts/alegreya-latin-500-normal.woff2", "53addbca37"],
+  ["fonts/alegreya-latin-700-normal.woff2", "1c582501ce"],
+  ["fonts/alegreya-sans-latin-400-normal.woff2", "b2a5a35a25"],
+  ["fonts/alegreya-sans-latin-500-normal.woff2", "55b61d22cc"],
+  ["fonts/alegreya-sans-latin-700-normal.woff2", "5acd19a588"],
+  ["fonts/alegreya-sc-latin-500-normal.woff2", "98b4a138b6"],
   ["img/icone.svg", "81afd0c395"],
   ["data/text/01.js", "c86fba3bd9"],
   ["data/text/02.js", "46c22335d4"],

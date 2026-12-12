@@ -15,7 +15,7 @@ Une application pour lire toute la Bible (Ancien et Nouveau Testament) sur ordin
 Publié avec GitHub Pages, le site est une application installable (« PWA ») :
 
 - `manifest.webmanifest` : le nom, les couleurs et les icônes. L'écran de lancement est noir, comme l'icône.
-- `outils/icones.py` : dessine l'icône (croix blanche sur fond noir, « Bible » en dessous, en EB Garamond) : `img/icone.svg`, `img/icone-croix-*.png`, la liste des icônes du manifeste et l'icône écrite dans `index.html` et `installer.html` pour l'iPhone. Si le dessin change, changez aussi le nom des fichiers (`NOM`) : Chrome sur Android ne remplace l'icône d'une application installée que si son adresse change. Sur iPhone, l'icône reste celle du jour de l'installation : la page « La nouvelle icône » de l'application (`#icone`, lien dans Réglages) explique comment l'ajouter à nouveau sans perdre ses favoris.
+- `outils/icones.py` : dessine l'icône (croix blanche sur fond noir, « Bible » en dessous, en EB Garamond, police rangée dans `outils/police-icone`) : `img/icone.svg`, `img/icone-croix-*.png`, la liste des icônes du manifeste et l'icône écrite dans `index.html` et `installer.html` pour l'iPhone. Si le dessin change, changez aussi le nom des fichiers (`NOM`) : Chrome sur Android ne remplace l'icône d'une application installée que si son adresse change. Sur iPhone, l'icône reste celle du jour de l'installation : la page « La nouvelle icône » de l'application (`#icone`, lien dans Réglages) explique comment l'ajouter à nouveau sans perdre ses favoris.
 - `installer.html` : page d'installation sur l'écran d'accueil. Elle n'est pas dans la liste de `sw.js` : elle vient toujours d'Internet, avec la dernière icône, même sur un téléphone qui a une ancienne version en mémoire. Ouverte depuis l'icône de l'écran d'accueil, elle mène directement à la Bible.
 - `sw.js` : garde une copie de chaque fichier sur l'appareil. L'application s'ouvre et se lit sans Internet, sons compris. Chaque fichier reçu est vérifié (son empreinte doit être celle de la liste) : juste après une publication, le réseau peut encore rendre l'ancien fichier, et une copie fausse n'est jamais gardée. Une nouvelle version ne s'installe que si tout le cœur de l'application est arrivé juste ; sinon l'ancienne reste en service et l'application réessaie à la vérification suivante.
 - `outils/hors_ligne.py` : met à jour dans `sw.js` la liste des fichiers et leurs empreintes. **À relancer après chaque modification** (`python3 outils/hors_ligne.py`) : la nouvelle version s'installe alors toute seule chez chacun, en ne retéléchargeant que les fichiers modifiés.
@@ -53,7 +53,7 @@ Une mise à jour ne s'installe par-dessus l'ancienne version que si elle est sig
 - **Texte** : Louis Segond 1910, domaine public, fichier publié par eBible.org.
 - **Gravures** : Gustave Doré, domaine public. Copies numériques du Projet Gutenberg (livre n° 8710) et de Wikimedia Commons.
 - **Sons d'ambiance** : créés avec le générateur d'effets sonores d'ElevenLabs (sons produits par intelligence artificielle).
-- **Polices** : EB Garamond et Source Sans 3, licence SIL Open Font (voir le dossier `fonts`).
+- **Polices** : Alegreya, Alegreya SC et Alegreya Sans (Huerta Tipográfica), licence SIL Open Font (voir le dossier `fonts`). Le mot « Bible » de l'icône est dessiné avec EB Garamond (`outils/police-icone`, même licence).
 
 ## Organisation des fichiers
 

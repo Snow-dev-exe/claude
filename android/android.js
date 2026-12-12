@@ -89,7 +89,7 @@
   function couleurs() {
     if (!A.couleurs) return;
     var cs = getComputedStyle(document.documentElement);
-    var haut = hex(cs.getPropertyValue('--barre')), bas = hex(cs.getPropertyValue('--surface'));
+    var haut = hex(cs.getPropertyValue('--barre')), bas = hex(cs.getPropertyValue('--barre-bas')) || hex(cs.getPropertyValue('--surface'));
     if (!haut || !bas || haut + bas === derniere) return;
     derniere = haut + bas;
     A.couleurs(haut, bas);

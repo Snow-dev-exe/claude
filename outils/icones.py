@@ -28,7 +28,7 @@ from PIL import Image
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NOM = 'icone-croix'
-POLICE = os.path.join(RACINE, 'fonts', 'eb-garamond-latin-400-normal.woff2')
+POLICE = os.path.join(RACINE, 'outils', 'police-icone', 'eb-garamond-latin-400-normal.woff2')   # sert seulement à l'icône
 MOT, ESPACE = 'Bible', 0.06          # comme la couverture : EB Garamond, lettres espacées de 0,06 em
 CROIX = 'M38.5 0h13v38H90v13H51.5v99h-13V51H0V38h38.5z'   # la croix de la couverture (90 × 150)
 NOIR, BLANC = '#000000', '#ffffff'

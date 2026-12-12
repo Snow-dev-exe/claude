@@ -6,6 +6,16 @@
    « ios » et « android » sont des précisions montrées seulement sur ces téléphones,
    « lien » mène à l'endroit qui a changé (par exemple '#reglages'). */
 window.BIBLE_NOUVEAUTES = [
+  { id: 3, date: '2026-12-12', auteur: 'Mylan', changements: [
+    'Nouveau décor : La Bible prend l’allure d’une Bible d’église, reliée de cuir brun avec des filets dorés, des titres rouges et une nouvelle écriture, plus agréable à lire le jour comme la nuit.',
+    { texte: 'Les catégories changent aussi : les 66 livres sont rangés comme des volumes de cuir de couleur, l’accueil a des médaillons, et le menu « Plus » est classé par thèmes.', lien: '#livres' },
+    { texte: 'Lecture à voix haute plus naturelle : la plus belle voix de l’appareil est choisie toute seule, le texte est lu plus posément, avec une petite pause entre les versets, et les titres sont annoncés comme à l’église (« Psaume 23 », « Évangile selon Jean, chapitre 3 »).', lien: '#reglages',
+      ios: 'Sur iPhone, Réglages explique comment télécharger la voix « Audrey (Premium) », encore plus douce.',
+      android: 'Sur Android, Réglages explique comment installer la voix française de Google, encore plus naturelle.', },
+    { texte: 'Vous voyez encore l’ancienne icône ? Voici comment avoir la nouvelle.', lien: '#icone',
+      ios: 'Sur iPhone, l’icône ne change jamais toute seule : il faut ajouter La Bible une nouvelle fois. La page explique comment, sans perdre vos favoris.',
+      android: 'Sur Android, elle arrive d’elle-même en quelques jours ; la page explique comment l’avoir tout de suite.' }
+  ] },
   { id: 2, date: '2026-12-12', auteur: 'Mylan', changements: [
     'Correction : sur les téléphones, la mise à jour s’annonçait mais l’ancienne version restait. C’est réparé : chaque fichier est maintenant vérifié avant de remplacer l’ancien.',
     { texte: 'La nouvelle icône sur votre téléphone : comment l’avoir.', lien: '#icone',

@@ -25,17 +25,19 @@
 })();
 </script>
 <style>
-@font-face{font-family:"EB Garamond";font-weight:400;font-display:swap;src:url(fonts/eb-garamond-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Alegreya";font-weight:500;font-display:swap;src:url(fonts/alegreya-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Alegreya Sans";font-weight:400;font-display:swap;src:url(fonts/alegreya-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Alegreya Sans";font-weight:700;font-display:swap;src:url(fonts/alegreya-sans-latin-700-normal.woff2) format("woff2")}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:#000;color:#f3efe6;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{margin:0;background:#000;color:#f3efe6;font:18px/1.5 "Alegreya Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:480px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top)) 20px calc(36px + env(safe-area-inset-bottom))}
 .tete{text-align:center}
 .icone{width:112px;height:112px;border-radius:22%;box-shadow:0 0 0 1px #333,0 10px 30px rgba(255,255,255,.08)}
-h1{margin:16px 0 4px;font:400 34px/1.15 "EB Garamond",Georgia,serif}
+h1{margin:16px 0 4px;font:500 36px/1.15 "Alegreya",Georgia,serif;color:#e3c787}
 .sous{margin:0;color:#b9b3a6}
-section{margin:22px 0 0;padding:16px 18px;border:1px solid #2c2c2c;border-radius:16px;background:#111}
-h2{margin:0 0 6px;font-size:18px}
+section{margin:22px 0 0;padding:16px 18px;border:1px solid rgba(220,189,119,.28);border-radius:16px;background:#14100c}
+h2{margin:0 0 6px;font:500 21px/1.25 "Alegreya",Georgia,serif;color:#e3c787}
 ol{margin:0;padding-left:1.3em}
 li{margin:.6em 0}
 small{display:block;color:#a8a293;font-size:15px;margin-top:2px}
@@ -45,8 +47,8 @@ small{display:block;color:#a8a293;font-size:15px;margin-top:2px}
 .inter::after{content:"";position:absolute;top:.125em;right:.125em;width:1em;height:1em;border-radius:50%;background:#fff}
 .note{margin:.8em 0 0;color:#b9b3a6;font-size:15px}
 .act{margin:26px 0 0;text-align:center}
-.btn{display:inline-block;padding:13px 26px;border-radius:999px;background:#2741a6;color:#fff;font-weight:700;text-decoration:none}
-.btn:focus-visible{outline:3px solid #9fb2ff;outline-offset:3px}
+.btn{display:inline-block;padding:13px 26px;border-radius:999px;background:#9e1b2f;color:#fff8ef;font-weight:700;text-decoration:none;box-shadow:0 0 0 1px rgba(220,189,119,.5)}
+.btn:focus-visible{outline:3px solid #dcbd77;outline-offset:3px}
 [hidden]{display:none}
 </style>
 </head>

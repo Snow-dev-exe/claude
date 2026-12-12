@@ -24,9 +24,11 @@
     set: function (k, v) { MEM[k] = v; try { localStorage.setItem('bible.' + k, JSON.stringify(v)); } catch (e) {} }
   };
   var DEFAUT = { taille: 21, police: 'serif', affichage: 'lignes', numeros: true, lettrine: true, mode: 'auto',
-    sons: false, volume: 0.45, effets: true, voix: '', vitesse: 1, suite: true, suivre: true };
+    sons: false, volume: 0.45, effets: true, voix: '', vitesse: 0.9, suite: true, suivre: true };
   var R = Object.assign({}, DEFAUT, store.get('reglages', {}));
   function sauverR() { store.set('reglages', R); }
+  /* version 3 : lecture un peu plus posée (0,9 au lieu de 1) pour ceux qui n'avaient pas changé la vitesse */
+  if (!R.voix3) { if (R.vitesse === 1) R.vitesse = 0.9; R.voix3 = true; sauverR(); }
   var LU = store.get('lu', {}), FAV = store.get('favoris', {}), HL = store.get('surlignages', {}), NOTES = store.get('notes', {});
 
   /* ================= livres et références ================= */
@@ -64,6 +66,31 @@
     var t = r.b.nom + ' ' + r.ch;
     if (r.v1) t += ':' + r.v1 + (r.v2 && r.v2 !== r.v1 ? '-' + r.v2 : '');
     return t;
+  }
+  /* titres dits comme à l'église : « Psaume 23 », « Évangile selon Jean, chapitre 3 »,
+     « Premier livre des Rois, chapitre 18 », « Épître de Jude » (livre d'un seul chapitre) */
+  var EPITRES = { 'Romains': 'aux Romains', 'Corinthiens': 'aux Corinthiens', 'Galates': 'aux Galates', 'Éphésiens': 'aux Éphésiens',
+    'Philippiens': 'aux Philippiens', 'Colossiens': 'aux Colossiens', 'Thessaloniciens': 'aux Thessaloniciens', 'Timothée': 'à Timothée',
+    'Tite': 'à Tite', 'Philémon': 'à Philémon', 'Hébreux': 'aux Hébreux', 'Jacques': 'de Jacques', 'Pierre': 'de Pierre', 'Jean': 'de Jean', 'Jude': 'de Jude' };
+  var LIVRES_DE = { 'Samuel': 'de Samuel', 'Rois': 'des Rois', 'Chroniques': 'des Chroniques' };
+  function titreParle(b, ch) {
+    var m = /^([123]) (.+)$/.exec(b.nom), t;
+    if (b.slug === 'psaumes') return 'Psaume ' + ch;
+    if (b.cat === 'evan') t = 'Évangile selon ' + b.nom;
+    else if (m && LIVRES_DE[m[2]]) t = ['', 'Premier', 'Deuxième', 'Troisième'][+m[1]] + ' livre ' + LIVRES_DE[m[2]];
+    else if (m && EPITRES[m[2]]) t = ['', 'Première', 'Deuxième', 'Troisième'][+m[1]] + ' épître ' + EPITRES[m[2]];
+    else if ((b.cat === 'paul' || b.cat === 'gen') && EPITRES[b.nom]) t = 'Épître ' + EPITRES[b.nom];
+    else if (b.cat === 'actes') t = 'Actes des apôtres';
+    else t = b.nom;
+    return b.nb > 1 ? t + ', chapitre ' + ch : t;
+  }
+  /* « Hébreux 11:1 » se dit « Épître aux Hébreux, chapitre 11, verset 1 » */
+  function refParlee(r) {
+    if (typeof r === 'string') r = lireRef(r);
+    if (!r) return '';
+    var t = titreParle(r.b, r.ch);
+    if (r.v1) t += r.v2 && r.v2 !== r.v1 ? ', versets ' + r.v1 + ' à ' + r.v2 : ', verset ' + r.v1;
+    return t + '.';
   }
   function refHash(r) {
     if (typeof r === 'string') r = lireRef(r);
@@ -353,44 +380,129 @@
   }
 
   /* ================= voix (lecture à voix haute) ================= */
+  /* La voix est celle de l'appareil. Pour qu'elle sonne le plus humain possible :
+     - on prend d'office la plus belle voix française présente (voix « Premium » ou « Améliorée »
+       de l'iPhone et du Mac, voix « Natural » d'Edge, voix Google…), jamais les voix fantaisie
+       (Grandma, Rocko…) ; si une voix en ligne tombe en panne, on passe à la suivante ;
+     - le texte est lu phrase par phrase, un peu plus lentement, avec un silence après le titre
+       et entre les versets, comme quelqu'un qui lit à voix haute ;
+     - crochets, guillemets et tirets ne sont pas prononcés. */
   var Voix = (function () {
     var ok = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
-    var liste = [], file = [], idx = 0, etat = 'arret', infos = null, gen = 0;
+    var liste = [], file = [], idx = 0, etat = 'arret', infos = null, gen = 0, attente = null, courant = null, enPanne = {};
+    var FANTAISIE = /eloquence|\b(eddy|flo|grandma|grandpa|grand-m[eè]re|grand-p[eè]re|jacques|reed|rocko|sandy|shelley)\b/i;
+    var PAUSE_TITRE = 650, PAUSE_VERSET = 260, MAX = 200;
     function charger() { if (!ok) return; liste = speechSynthesis.getVoices().filter(function (v) { return /^fr/i.test(v.lang); }); }
     if (ok) { charger(); try { speechSynthesis.addEventListener('voiceschanged', charger); } catch (e) { speechSynthesis.onvoiceschanged = charger; } }
-    function voixChoisie() {
-      if (!liste.length) charger();
-      return liste.filter(function (v) { return v.name === R.voix; })[0] || liste.filter(function (v) { return /fr-FR/i.test(v.lang); })[0] || liste[0] || null;
+    /* note de qualité d'une voix (plus c'est haut, plus elle est naturelle) */
+    function note(v) {
+      var n = (v.name || '') + ' ' + (v.voiceURI || ''), s = 0;
+      if (FANTAISIE.test(n)) return -100;
+      s += /^fr[-_]fr/i.test(v.lang) ? 30 : /^fr[-_](be|ch)/i.test(v.lang) ? 18 : /^fr[-_]ca/i.test(v.lang) ? 12 : 8;
+      if (/premium/i.test(n)) s += 60; else if (/enhanced|am[ée]lior/i.test(n)) s += 45;
+      if (/natural|naturel|neural|wavenet|studio/i.test(n)) s += 55;
+      if (/google/i.test(n)) s += 32;
+      if (/-network/i.test(n)) s += 25; else if (/-local/i.test(n)) s += 10;
+      if (/compact/i.test(n)) s -= 12;
+      if (v['default']) s += 4;
+      return s;
     }
-    /* items : [{v, texte}] ; opts : {titre, surVerset(v), fin()} */
+    function qualite(v) {
+      var n = (v.name || '') + ' ' + (v.voiceURI || '');
+      if (FANTAISIE.test(n)) return 'voix fantaisie';
+      if (/premium|natural|naturel|neural|wavenet|studio/i.test(n)) return 'très naturelle';
+      if (/enhanced|am[ée]lior/i.test(n)) return 'améliorée';
+      if (/google|-network/i.test(n)) return 'naturelle, en ligne';
+      if (/compact/i.test(n)) return 'simple';
+      return '';
+    }
+    function classees() { if (!liste.length) charger(); return liste.slice().sort(function (a, b) { return note(b) - note(a); }); }
+    function meilleure() { return classees().filter(function (v) { return !enPanne[v.name]; })[0] || null; }
+    function voixChoisie() {
+      var l = classees().filter(function (v) { return !enPanne[v.name]; });
+      return l.filter(function (v) { return v.name === R.voix; })[0] || l[0] || null;
+    }
+    /* ce qui est prononcé : sans crochets ni guillemets ; tirets et parenthèses deviennent des pauses */
+    function pourDire(t) {
+      return String(t).replace(/[\[\]“”«»"]/g, '').replace(/\s*[—–]\s*/g, ', ').replace(/\s*\(\s*/g, ', ').replace(/\s*\)\s*/g, ', ')
+        .replace(/([.!?…;:,])(\s*,)+/g, '$1').replace(/\s*,\s*([.!?…;:])/g, '$1').replace(/^[\s,]+|[\s,]+$/g, '').replace(/\s{2,}/g, ' ');
+    }
+    function morceaux(t, re) {
+      var out = [], d = 0, m; re.lastIndex = 0;
+      while ((m = re.exec(t))) { out.push(t.slice(d, m.index + m[0].length).trim()); d = m.index + m[0].length; }
+      out.push(t.slice(d).trim());
+      return out.filter(function (x) { return x; });
+    }
+    function regrouper(l, max) {
+      var out = [], cur = '';
+      l.forEach(function (x) { if (cur && (cur + ' ' + x).length > max) { out.push(cur); cur = x; } else cur = cur ? cur + ' ' + x : x; });
+      if (cur) out.push(cur);
+      return out;
+    }
+    /* une phrase à la fois : l'intonation est plus juste, et Chrome ne coupe plus les longs versets.
+       Une phrase très courte (« Ô Éternel ! ») reste collée à la suivante. */
+    function phrases(t) {
+      t = pourDire(t); if (!t) return [];
+      var out = [], ph = [];
+      morceaux(t, /[.!?…]+\s+(?=[A-ZÀ-ÖØ-ÞŒ])/g).forEach(function (x) { var d = ph.length - 1; if (d >= 0 && ph[d].length < 24) ph[d] += ' ' + x; else ph.push(x); });
+      ph.forEach(function (p) {
+        if (p.length <= MAX) { out.push(p); return; }
+        regrouper(morceaux(p, /[;:]\s+/g), MAX).forEach(function (q) { out = out.concat(q.length <= MAX ? [q] : regrouper(morceaux(q, /,\s+/g), MAX)); });
+      });
+      return out;
+    }
+    /* items : [{v, texte}] (v = 0 pour un titre) ; opts : {titre, surVerset(v), fin()} */
     function lire(items, opts) {
       if (!ok) { toast('La lecture à voix haute n\'est pas disponible sur cet appareil'); return; }
       arreter(true);
-      file = items; idx = 0; infos = opts || {}; etat = 'lecture'; gen++;
+      file = [];
+      items.forEach(function (it) {
+        var ph = phrases(it.texte);
+        ph.forEach(function (t, i) { file.push({ v: it.v, texte: t, debut: i === 0, pause: i === ph.length - 1 ? (it.v ? PAUSE_VERSET : PAUSE_TITRE) : 0 }); });
+      });
+      idx = 0; infos = opts || {}; etat = 'lecture'; gen++;
       Son.setDuck(0.35); suivant(gen); afficher();
     }
     function suivant(g) {
       if (g !== gen) return;
       if (idx >= file.length) {
-        etat = 'arret'; Son.setDuck(1); afficher(); $$('.v.lit').forEach(function (e) { e.classList.remove('lit'); });
+        etat = 'arret'; courant = null; Son.setDuck(1); afficher(); $$('.v.lit').forEach(function (e) { e.classList.remove('lit'); });
         if (infos.fin) infos.fin(); return;
       }
       var it = file[idx];
       var u = new SpeechSynthesisUtterance(it.texte);
       var vx = voixChoisie(); if (vx) u.voice = vx;
-      u.lang = vx ? vx.lang : 'fr-FR'; u.rate = R.vitesse;
-      u.onstart = function () { if (infos.surVerset) infos.surVerset(it.v); afficher(); };
-      u.onend = function () { if (g !== gen || etat !== 'lecture') return; idx++; suivant(g); };
-      u.onerror = function (e) { if (g !== gen) return; if (e.error === 'interrupted' || e.error === 'canceled') return; idx++; suivant(g); };
+      u.lang = vx ? vx.lang : 'fr-FR'; u.rate = R.vitesse; u.pitch = 1;
+      u.onstart = function () { if (g !== gen) return; if (it.debut && infos.surVerset) infos.surVerset(it.v); afficher(); };
+      u.onend = function () {
+        if (g !== gen || etat !== 'lecture') return;
+        idx++;
+        if (it.pause && idx < file.length) attente = setTimeout(function () { attente = null; suivant(g); }, it.pause);
+        else suivant(g);
+      };
+      u.onerror = function (e) {
+        if (g !== gen) return;
+        var err = (e && e.error) || '';
+        if (err === 'interrupted' || err === 'canceled') return;
+        /* voix en ligne sans internet, voix supprimée… : on réessaie la même phrase avec la voix suivante */
+        if (vx && !enPanne[vx.name] && /network|unavailable|synthesis-failed/.test(err)) {
+          enPanne[vx.name] = true;
+          var autre = voixChoisie();
+          if (autre && autre !== vx) { suivant(g); return; }
+        }
+        idx++; suivant(g);
+      };
+      courant = u;   /* garder une référence : sinon Chrome peut oublier la phrase et ne jamais dire qu'elle est finie */
       speechSynthesis.speak(u);
     }
     function pause() {
-      if (etat === 'lecture') { speechSynthesis.cancel(); etat = 'pause'; gen++; }
+      if (etat === 'lecture') { clearTimeout(attente); attente = null; speechSynthesis.cancel(); etat = 'pause'; gen++; }
       else if (etat === 'pause') { etat = 'lecture'; gen++; suivant(gen); }
       afficher();
     }
     function arreter(silence) {
-      gen++; if (ok) speechSynthesis.cancel(); etat = 'arret'; Son.setDuck(1);
+      gen++; clearTimeout(attente); attente = null; courant = null;
+      if (ok) speechSynthesis.cancel(); etat = 'arret'; Son.setDuck(1);
       $$('.v.lit').forEach(function (e) { e.classList.remove('lit'); });
       if (!silence) afficher();
     }
@@ -412,7 +524,9 @@
       arreter();
       toast('Aucune voix française sur ce téléphone : cherchez « Synthèse vocale » dans ses paramètres.', 7000);
     });
-    return { ok: ok, lire: lire, arreter: arreter, pause: pause, voix: function () { charger(); return liste; }, etat: function () { return etat; } };
+    return { ok: ok, lire: lire, arreter: arreter, pause: pause, etat: function () { return etat; },
+      voix: function () { return classees().filter(function (v) { return note(v) > -50 || v.name === R.voix; }); },
+      meilleure: meilleure, qualite: qualite, phrases: phrases };
   })();
 
   /* ================= application installable (site internet) ================= */
@@ -818,7 +932,7 @@
       '<a class="btn" href="#' + BOOKS[Math.floor(Math.random() * 66)].slug + '-1" id="hasard">' + ic('hasard') + 'Un passage au hasard</a></div></div>' +
       (im ? '<figure class="planche"><img src="' + esc(im.f) + '" alt="' + esc(im.t) + '" data-img="' + im.i + '"><figcaption>' + legende(im) + ' · <a href="' + refHash(im.r) + '">' + esc(refNom({ b: im.r.b, ch: im.r.ch })) + '</a></figcaption></figure>' : '') +
       '</section>' +
-      (posB ? '<div class="reprendre carte"><div class="t"><b>Reprendre la lecture</b><br><span class="sous">' + esc(posB.nom + ' ' + pos.ch) + '</span></div><a class="btn p" href="#' + pos.slug + '-' + pos.ch + '">' + ic('lire') + 'Continuer</a></div>' : '') +
+      (posB ? '<div class="reprendre carte signet"><div class="t"><b>Reprendre la lecture</b><br><span class="sous">' + esc(posB.nom + ' ' + pos.ch) + '</span></div><a class="btn p" href="#' + pos.slug + '-' + pos.ch + '">' + ic('lire') + 'Continuer</a></div>' : '') +
       '<div class="test">' +
       '<a class="carte" href="#livres" data-test="at">' + (imAT ? '<img src="' + esc(imAT.f) + '" alt="">' : '') + '<div><b>Ancien Testament</b><span>39 livres, de la Genèse à Malachie : la création, les patriarches, Moïse, les rois et les prophètes.</span></div></a>' +
       '<a class="carte" href="#livres" data-test="nt">' + (imNT ? '<img src="' + esc(imNT.f) + '" alt="">' : '') + '<div><b>Nouveau Testament</b><span>27 livres, de Matthieu à l\'Apocalypse : la vie de Jésus, les apôtres et les lettres.</span></div></a>' +
@@ -828,7 +942,7 @@
       '<div class="raccourcis">' +
       [['histoires', 'histoire', 'Grandes histoires'], ['personnages', 'gens', 'Personnages'], ['quiz', 'quiz', 'Quiz biblique'], ['frise', 'frise', 'Frise du temps'],
        ['galerie', 'image', 'Galerie de gravures'], ['prieres', 'priere', 'Prières et textes'], ['plan', 'plan', 'Plan de lecture'], ['favoris', 'etoile', 'Favoris et notes']]
-        .map(function (x) { return '<a class="carte" href="#' + x[0] + '">' + ic(x[1]) + x[2] + '</a>'; }).join('') +
+        .map(function (x) { return '<a href="#' + x[0] + '"><span class="medaillon">' + ic(x[1]) + '</span><span>' + x[2] + '</span></a>'; }).join('') +
       '</div>' +
       '<div class="carte reprendre"><div class="t"><b>Votre progression</b><br><span class="sous">' + pluriel(nLu, 'chapitre lu', 'chapitres lus') + ' sur ' + nf(TOTAL_CH) + '</span>' +
       '<div class="barre" style="margin-top:8px"><i style="width:' + (nLu / TOTAL_CH * 100).toFixed(1) + '%"></i></div></div><a class="btn" href="#plan">' + ic('plan') + 'Plan de lecture</a></div>' +
@@ -837,7 +951,7 @@
     versets(vref).then(function (vs) {
       var t = vs.map(function (x) { return x[1]; }).join(' ');
       var el = $('#vdj'); if (el) el.textContent = '« ' + t + ' »';
-      var bt = $('#vdj-ecouter'); if (bt) bt.onclick = function () { Voix.lire([{ v: 0, texte: t + '. ' + refNom(vref) + '.' }], { titre: refNom(vref) }); };
+      var bt = $('#vdj-ecouter'); if (bt) bt.onclick = function () { Voix.lire([{ v: 0, texte: t }, { v: 0, texte: refParlee(vref) }], { titre: refNom(vref) }); };
     });
   };
 
@@ -846,16 +960,22 @@
     titre('Les 66 livres');
     var f = store.get('filtreLivres', 'tout');
     function rendre() {
-      var html = '', cat = null;
+      var html = '', cat = null, test = null;
       BOOKS.forEach(function (b) {
         if (f === 'at' && !b.at) return; if (f === 'nt' && b.at) return;
+        if (b.at !== test) {
+          test = b.at;
+          html += (cat ? '</div>' : '') + '<h2 class="testament">' + (b.at ? 'Ancien Testament' : 'Nouveau Testament') + '</h2>';
+          cat = null;
+        }
         if (b.cat !== cat) {
           if (cat) html += '</div>';
           cat = b.cat;
-          html += '<div class="cat"><h3>' + esc(CATS[cat].nom) + '</h3><p>' + esc(CATS[cat].desc) + '</p></div><div class="livres">';
+          html += '<div class="cat cat-' + cat + '"><h3>' + esc(CATS[cat].nom) + '</h3><p>' + esc(CATS[cat].desc) + '</p></div><div class="livres cat-' + cat + '">';
         }
         var lus = 0; for (var c = 1; c <= b.nb; c++) if (LU[cle(b, c)]) lus++;
-        html += '<a class="livre carte" href="#livre-' + b.slug + '"><b>' + esc(b.nom) + '</b><span>' + pluriel(b.nb, 'chapitre') + (lus ? ' · ' + lus + ' lu' + (lus > 1 ? 's' : '') : '') + '</span>' +
+        /* titre du volume : « 1 Thessaloniciens » ne se coupe qu'en « 1 Thessalo-niciens » */
+        html += '<a class="livre carte" href="#livre-' + b.slug + '"><b>' + esc(b.nom).replace(/^(\d) /, '$1\u00a0').replace('Thessaloniciens', 'Thessalo\u00adniciens') + '</b><span>' + pluriel(b.nb, 'chapitre') + (lus ? ' · ' + lus + ' lu' + (lus > 1 ? 's' : '') : '') + '</span>' +
           (lus ? '<div class="barre"><i style="width:' + (lus / b.nb * 100) + '%"></i></div>' : '') + '</a>';
       });
       $('#liste-livres').innerHTML = html + '</div>';
@@ -1004,7 +1124,7 @@
     var b = lecteur.b, ch = lecteur.ch;
     charger(b).then(function (t) {
       var vs = t[ch - 1] || [], items = [];
-      if (depuis <= 1) items.push({ v: 0, texte: b.nom + ', chapitre ' + ch + '.' });
+      if (depuis <= 1) items.push({ v: 0, texte: titreParle(b, ch) + '.' });
       for (var v = Math.max(1, depuis); v <= vs.length; v++) items.push({ v: v, texte: vs[v - 1] });
       Voix.lire(items, {
         titre: b.nom + ' ' + ch,
@@ -1469,7 +1589,7 @@
       }).join('');
       $('#textes').onclick = function (e) {
         var l = e.target.closest('[data-lire]'), c = e.target.closest('[data-copie]');
-        if (l) { var i = +l.dataset.lire; Voix.lire([{ v: 0, texte: TEXTES_CELEBRES[i][0] + '.' }].concat(all[i].map(function (v) { return { v: v[0], texte: v[1] }; })), { titre: TEXTES_CELEBRES[i][0] }); }
+        if (l) { var i = +l.dataset.lire; Voix.lire([{ v: 0, texte: TEXTES_CELEBRES[i][0] + '.' }, { v: 0, texte: refParlee(refs[i]) }].concat(all[i].map(function (v) { return { v: v[0], texte: v[1] }; })), { titre: TEXTES_CELEBRES[i][0] }); }
         if (c) { var j = +c.dataset.copie; copier(TEXTES_CELEBRES[j][0] + '\n\n' + all[j].map(function (v) { return v[1]; }).join('\n') + '\n— ' + refNom(refs[j]) + ' (Louis Segond 1910)'); }
       };
     });
@@ -1483,9 +1603,13 @@
   ROUTES.plus = function () {
     titre('Plus');
     main.innerHTML = '<div class="wrap"><h1>Plus</h1><div class="plus-menu">' +
-      [['favoris', 'etoile', 'Favoris et notes'], ['histoires', 'histoire', 'Grandes histoires'], ['personnages', 'gens', 'Personnages'], ['frise', 'frise', 'Frise du temps'],
-       ['galerie', 'image', 'Gravures'], ['prieres', 'priere', 'Prières et textes'], ['quiz', 'quiz', 'Quiz biblique'], ['plan', 'plan', 'Plan de lecture'],
-       ['installer', 'telecharger', Appli.libelle()], ['reglages', 'reglages', 'Réglages'], ['apropos', 'info', 'À propos']].map(function (x) { return '<a href="#' + x[0] + '">' + ic(x[1]) + x[2] + '</a>'; }).join('') + '</div></div>';
+      [['', [['favoris', 'etoile', 'Favoris et notes']]],
+       ['Découvrir', [['histoires', 'histoire', 'Grandes histoires'], ['personnages', 'gens', 'Personnages'], ['frise', 'frise', 'Frise du temps'],
+         ['galerie', 'image', 'Gravures'], ['prieres', 'priere', 'Prières et textes']]],
+       ['En famille', [['quiz', 'quiz', 'Quiz biblique'], ['plan', 'plan', 'Plan de lecture']]],
+       ['Application', [['installer', 'telecharger', Appli.libelle()], ['reglages', 'reglages', 'Réglages'], ['apropos', 'info', 'À propos']]]].map(function (g) {
+        return (g[0] ? '<h2>' + g[0] + '</h2>' : '') + '<ul>' + g[1].map(function (x) { return '<li><a href="#' + x[0] + '"><span class="medaillon">' + ic(x[1]) + '</span>' + x[2] + '</a></li>'; }).join('') + '</ul>';
+      }).join('') + '</div></div>';
   };
 
   /* ================= INSTALLER L'APPLICATION ================= */
@@ -1508,7 +1632,21 @@
       return '<div class="seg" role="group">' + choix.map(function (c) { return '<button data-r="' + nom + '" data-val="' + c[0] + '" aria-pressed="' + (String(R[nom]) === String(c[0])) + '">' + c[1] + '</button>'; }).join('') + '</div>';
     }
     function bascule(nom, titre, aide) { return '<div class="ligne"><label for="r-' + nom + '">' + titre + (aide ? '<small>' + aide + '</small>' : '') + '</label><input type="checkbox" class="interrupteur" id="r-' + nom + '" data-b="' + nom + '"' + (R[nom] ? ' checked' : '') + '></div>'; }
-    var voix = Voix.voix();
+    var voix = Voix.voix(), auto = Voix.meilleure();
+    /* « Microsoft Denise Online (Natural) - French (France) » devient « Denise (très naturelle) » */
+    var PAYS = { CA: 'Canada', BE: 'Belgique', CH: 'Suisse' };
+    function nomCourt(v) { return v.name.replace(/^Microsoft /, '').replace(/\s+-\s+.*$/, '').replace(/\s*\((premium|enhanced|am[ée]lior[ée]+|natural)\)/ig, '').replace(/\s+online$/i, '').trim() || v.name; }
+    function nomVoix(v) {
+      var q = Voix.qualite(v), m = /^fr[-_]([a-z]{2})/i.exec(v.lang), p = m && PAYS[m[1].toUpperCase()];
+      return esc(nomCourt(v) + (p ? ', ' + p : '')) + (q ? ' (' + q + ')' : '');
+    }
+    function vitesse() { return '× ' + String(R.vitesse).replace('.', ','); }
+    /* conseils pour avoir une voix plus naturelle, selon l'appareil */
+    var ua = navigator.userAgent || '', belle = auto && /très naturelle|améliorée/.test(Voix.qualite(auto)), conseil = '';
+    if (window.AndroidBible || /Android/.test(ua)) conseil = 'Pour une voix plus naturelle : dans les paramètres du téléphone, cherchez « Synthèse vocale », choisissez le moteur de Google, puis installez la voix française (« Installer les données vocales »).';
+    else if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) conseil = 'Pour une voix plus douce et plus naturelle : ouvrez Réglages › Accessibilité › Contenu énoncé › Voix › Français, puis téléchargez « Audrey (Premium) » ou « Thomas (Amélioré) ». La Bible la choisira d’elle-même.';
+    else if (/Macintosh/.test(ua)) conseil = 'Pour une voix plus naturelle : Réglages Système › Accessibilité › Contenu énoncé › Voix du système › Gérer les voix… › Français, puis téléchargez « Audrey (Premium) » ou « Thomas (Premium) ».';
+    else if (/Windows/.test(ua) && !/Edg\//.test(ua)) conseil = 'Pour une voix plus naturelle sur ordinateur : ouvrez La Bible avec Microsoft Edge, qui a des voix françaises très naturelles (Denise, Henri…).';
     main.innerHTML = '<div class="wrap narrow"><h1>Réglages</h1><div class="reg" style="margin-top:20px">' +
       '<section class="carte"><h3>Lecture</h3>' +
       '<div class="ligne"><label for="r-taille">Taille du texte<small id="r-taille-v">' + R.taille + ' points</small></label><input type="range" id="r-taille" min="16" max="34" value="' + R.taille + '"></div>' +
@@ -1523,8 +1661,10 @@
         : '<p class="sous">Sur iPhone et iPad, réglez le volume avec les boutons du téléphone. Pendant la lecture à voix haute, l’ambiance se met en pause.</p>') +
       bascule('effets', 'Effets sonores', 'Page qui tourne, cor (shofar), quiz.') + '</section>' +
       '<section class="carte"><h3>Lecture à voix haute</h3>' +
-      (Voix.ok ? '<div class="ligne"><label for="r-voix">Voix</label><select class="s" id="r-voix"><option value="">Automatique</option>' + voix.map(function (v) { return '<option' + (v.name === R.voix ? ' selected' : '') + '>' + esc(v.name) + '</option>'; }).join('') + '</select></div>' +
-        '<div class="ligne"><label for="r-vit">Vitesse<small id="r-vit-v">× ' + R.vitesse + '</small></label><input type="range" id="r-vit" min="0.6" max="1.6" step="0.1" value="' + R.vitesse + '"></div>' +
+      (Voix.ok ? '<div class="ligne"><label for="r-voix">Voix<small>Automatique : la plus naturelle de l’appareil.</small></label><select class="s" id="r-voix"><option value="">Automatique' + (auto ? ' (' + esc(nomCourt(auto)) + ')' : '') + '</option>' +
+        voix.map(function (v) { return '<option value="' + esc(v.name) + '"' + (v.name === R.voix ? ' selected' : '') + '>' + nomVoix(v) + '</option>'; }).join('') + '</select></div>' +
+        (conseil && !belle ? '<p class="sous conseil-voix">' + conseil + '</p>' : '') +
+        '<div class="ligne"><label for="r-vit">Vitesse<small id="r-vit-v">' + vitesse() + '</small></label><input type="range" id="r-vit" min="0.6" max="1.6" step="0.1" value="' + R.vitesse + '"></div>' +
         bascule('suite', 'Continuer au chapitre suivant') + bascule('suivre', 'Faire défiler le texte pendant la lecture') +
         '<p><button class="btn" id="r-essai">' + ic('ecouter') + 'Essayer la voix</button></p>' : '<p class="sous">La lecture à voix haute n\'est pas disponible sur cet appareil ou ce navigateur.</p>') + '</section>' +
       '<section class="carte"><h3>' + (Appli.swOk ? 'Mises à jour' : 'Nouveautés') + '</h3>' +
@@ -1541,8 +1681,8 @@
     var rm = $('#r-maj'); if (rm) rm.onclick = function () { Appli.verifier(rm); };
     $('#r-nouv').onclick = function () { Nouveautes.montrer(false); };
     var vs = $('#r-voix'); if (vs) vs.onchange = function () { R.voix = this.value; sauverR(); };
-    var vt = $('#r-vit'); if (vt) vt.oninput = function () { R.vitesse = +this.value; sauverR(); $('#r-vit-v').textContent = '× ' + R.vitesse; };
-    var es = $('#r-essai'); if (es) es.onclick = function () { Voix.lire([{ v: 0, texte: 'L’Éternel est mon berger : je ne manquerai de rien.' }], { titre: 'Essai de la voix' }); };
+    var vt = $('#r-vit'); if (vt) vt.oninput = function () { R.vitesse = +this.value; sauverR(); $('#r-vit-v').textContent = vitesse(); };
+    var es = $('#r-essai'); if (es) es.onclick = function () { Voix.lire([{ v: 0, texte: 'Psaume 23.' }, { v: 1, texte: 'L’Éternel est mon berger : je ne manquerai de rien.' }, { v: 2, texte: 'Il me fait reposer dans de verts pâturages, il me dirige près des eaux paisibles.' }], { titre: 'Essai de la voix' }); };
     $$('[data-r]').forEach(function (bt) {
       bt.onclick = function () {
         R[bt.dataset.r] = bt.dataset.val; sauverR(); appliquerReglages();
@@ -1593,7 +1733,7 @@
       '<li><b>Texte :</b> Louis Segond 1910, domaine public, fichier publié par eBible.org.</li>' +
       '<li><b>Gravures :</b> Gustave Doré, illustrations de la Bible (1866), domaine public. Copies numériques du Projet Gutenberg (livre n° 8710, « The Doré Gallery of Bible Illustrations ») et de Wikimedia Commons. Ce sont de vraies gravures sur bois du XIX<sup>e</sup> siècle, pas des images créées par ordinateur.</li>' +
       '<li><b>Sons d\'ambiance :</b> créés pour cette application avec le générateur d\'effets sonores d\'ElevenLabs (sons produits par intelligence artificielle).</li>' +
-      '<li><b>Polices :</b> EB Garamond et Source Sans 3, licence SIL Open Font.</li>' +
+      '<li><b>Polices :</b> Alegreya, Alegreya SC et Alegreya Sans (Huerta Tipográfica), licence SIL Open Font.</li>' +
       '<li><b>Voix :</b> synthèse vocale intégrée au navigateur ou au téléphone.</li></ul>' +
       '<p class="sous">Application personnelle et familiale, sans publicité ni compte. Rien n\'est envoyé sur Internet : tout est enregistré sur cet appareil.</p></div>';
   };
