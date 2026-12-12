@@ -5,7 +5,7 @@ Produit :
   - img/icone.svg : onglet du navigateur et carte « Installer » de l'accueil ;
   - img/icone-croix-*.png : icônes du manifeste (Android, ordinateur) et de l'iPhone ;
 puis met à jour la liste des icônes de manifest.webmanifest et l'icône de l'iPhone
-écrite dans index.html (iOS 27 ne charge plus celle qui se trouve sur le réseau).
+écrite dans index.html et installer.html (iOS 27 ne charge plus celle qui se trouve sur le réseau).
 
 Si vous changez le dessin, changez aussi NOM : Chrome sur Android ne remplace l'icône
 d'une application installée que si l'adresse du fichier change. Sur iPhone, l'icône
@@ -126,18 +126,19 @@ def main():
     with open(chemin, 'w', encoding='utf-8') as f:
         f.write(texte)
 
-    # index.html : l'icône de l'iPhone, écrite dans la page
-    chemin = os.path.join(RACINE, 'index.html')
-    with open(chemin, encoding='utf-8') as f:
-        texte = f.read()
+    # index.html et installer.html : l'icône de l'iPhone, écrite dans la page
     uri = 'data:image/png;base64,' + base64.b64encode(iphone).decode()
-    texte, n = re.subn(r'(<link rel="apple-touch-icon" sizes="180x180" href=")data:image/png;base64,[A-Za-z0-9+/=]+(")',
-                       lambda m: m.group(1) + uri + m.group(2), texte)
-    if n != 1:
-        raise SystemExit('index.html : icône de l’iPhone introuvable')
-    with open(chemin, 'w', encoding='utf-8') as f:
-        f.write(texte)
-    print('manifest.webmanifest et index.html mis à jour. Relancez « python3 outils/hors_ligne.py ».')
+    for page in ('index.html', 'installer.html'):
+        chemin = os.path.join(RACINE, page)
+        with open(chemin, encoding='utf-8') as f:
+            texte = f.read()
+        texte, n = re.subn(r'(<link rel="apple-touch-icon" sizes="180x180" href=")data:image/png;base64,[A-Za-z0-9+/=]+(")',
+                           lambda m: m.group(1) + uri + m.group(2), texte)
+        if n != 1:
+            raise SystemExit(page + ' : icône de l’iPhone introuvable')
+        with open(chemin, 'w', encoding='utf-8') as f:
+            f.write(texte)
+    print('manifest.webmanifest, index.html et installer.html mis à jour. Relancez « python3 outils/hors_ligne.py ».')
 
 
 if __name__ == '__main__':

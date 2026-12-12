@@ -358,18 +358,13 @@ svg.i.en-ligne{width:1.25em;height:1.25em;vertical-align:-.28em}
 .guide-ios .act{display:flex;gap:10px;flex-wrap:wrap}
 .guide-ios .fermer-guide{justify-content:flex-end;margin-top:14px}
 
-/* ===== nouvelle version prête ===== */
-
 /* ===== mises à jour : bouton « Nouvelle mise à jour faite par … » et nouveautés ===== */
 .maj-appli{position:fixed;left:50%;bottom:calc(var(--tabs) + 14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:65;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100% - 24px);padding:8px 22px 8px 8px;border:0;border-radius:999px;background:var(--lapis);color:var(--lapis-ink);font:inherit;text-align:left;cursor:pointer;box-shadow:0 6px 22px rgba(10,20,60,.3);-webkit-tap-highlight-color:transparent;animation:maj-entree .5s cubic-bezier(.2,.9,.3,1.15) both}
 .maj-icone{width:42px;height:42px;border-radius:10px;flex:none}
 .maj-txt{display:flex;flex-direction:column;line-height:1.25}
 .maj-txt b{font-size:16px;font-weight:700}
 .maj-txt small{font-size:14px;opacity:.92}
-.maj-appli.charge{cursor:progress}
-.maj-appli.charge .maj-icone{animation:maj-pulse 1.1s ease-in-out infinite}
 @keyframes maj-entree{from{opacity:0;transform:translate(-50%,18px) scale(.96)}to{opacity:1;transform:translate(-50%,0)}}
-@keyframes maj-pulse{50%{opacity:.4}}
 .nv-tete{display:flex;align-items:center;gap:14px}
 .nv-icone{width:54px;height:54px;border-radius:12px;flex:none}
 .nv-tete h3{margin:0}
@@ -389,4 +384,13 @@ svg.i.en-ligne{width:1.25em;height:1.25em;vertical-align:-.28em}
 @keyframes nv-entree{to{opacity:1;transform:none}}
 .nouveautes .act{display:flex;justify-content:flex-end;margin:14px 0 0}
 .modal .boite:focus{outline:none}
-@media (prefers-reduced-motion:reduce){.maj-appli,.maj-appli.charge .maj-icone,.nv-barre i{animation:none}.nv-anim .nv-liste li{animation:none;opacity:1;transform:none}}
+.version-ici{margin:.2em 0 .5em;font-size:17px}
+.version-ici b{color:var(--lapis)}
+
+/* ===== page « La nouvelle icône » ===== */
+.icone-montre{display:flex;align-items:center;gap:16px;margin:10px 0 18px}
+.icone-montre img{width:96px;height:96px;border-radius:22%;flex:none;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+.icone-montre .resume{margin:0}
+.page-icone .etapes li{margin:.8em 0}
+.page-icone .etapes .act{margin:.5em 0 .3em}
+@media (prefers-reduced-motion:reduce){.maj-appli,.nv-barre i{animation:none}.nv-anim .nv-liste li{animation:none;opacity:1;transform:none}}

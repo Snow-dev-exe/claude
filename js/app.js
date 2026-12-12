@@ -145,6 +145,10 @@
     } catch (e) {}
     if (!copierVieux(txt, msg)) secours();
   }
+  /* sauvegarde de tout ce qui est propre à cet appareil (favoris, notes…), à coller sur un autre */
+  function texteSauvegarde() {
+    return JSON.stringify({ app: 'bible-en-famille', v: 1, lu: LU, favoris: FAV, surlignages: HL, notes: NOTES, reglages: R, plan: store.get('plan', null), quizRecord: store.get('quizRecord', 0) });
+  }
   function copierVieux(txt, msg) {
     try {
       var t = document.createElement('textarea'); t.value = txt; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
@@ -209,7 +213,7 @@
           }).join('') + '</ul>';
       });
       var titreNv = nouvelles ? (liste.length > 1 ? 'Nouvelles mises à jour' : 'Nouvelle mise à jour') : 'Toutes les nouveautés';
-      var sousNv = nouvelles ? 'faite par ' + esc(liste[0].auteur || auteur) + (liste[0].date ? ', le ' + esc(dateFr(liste[0].date)) : '') : 'Les mises à jour de l’application, la plus récente en premier.';
+      var sousNv = nouvelles ? (liste.length > 1 ? 'faites par ' : 'faite par ') + esc(liste[0].auteur || auteur) + (liste[0].date ? ', le ' + esc(dateFr(liste[0].date)) : '') : 'Les mises à jour de l’application, la plus récente en premier.';
       ouvrirModal('<div class="nouveautes' + (nouvelles ? ' nv-anim' : '') + '"><div class="nv-tete"><img class="nv-icone" src="img/icone.svg" alt="">' +
         '<div><h3>' + titreNv + '</h3><p class="sous">' + sousNv + '</p></div>' +
         '<button class="ib nv-x" type="button" data-fermer aria-label="Fermer">' + ic('x') + '</button></div>' +
@@ -221,7 +225,8 @@
       modalBoite.scrollTop = 0;
     }
     function demarrer() { if (apresMaj) setTimeout(function () { montrer(true); }, 350); }
-    return { auteur: auteur, montrer: montrer, vu: vu, demarrer: demarrer, apresMaj: apresMaj };
+    var dateVersion = JOURNAL.length ? dateFr(JOURNAL[0].date) : '';
+    return { auteur: auteur, montrer: montrer, vu: vu, demarrer: demarrer, apresMaj: apresMaj, numero: derniere, dateVersion: dateVersion };
   })();
 
   /* ================= sons ================= */
@@ -469,9 +474,11 @@
     var dejaLa = swOk && !!navigator.serviceWorker.controller;   /* l'application était déjà là à l'ouverture */
     var versionVue = false, versionIci = '', demande = false, recharge = false;
     function recharger() { if (recharge) return; recharge = true; store.set('majOuvrir', true); location.reload(); }
-    /* etat : « attente » (la nouvelle version se télécharge), « pret » (elle est là : il faut recharger),
-       « montrer » (la page est déjà la nouvelle version : il reste à montrer ce qui a changé) */
+    /* etat : « pret » (la nouvelle version est arrivée et vérifiée : il reste à recharger la page),
+       « montrer » (la page est déjà la nouvelle version : il reste à montrer ce qui a changé).
+       Le bouton n'apparaît qu'une fois la nouvelle version complète sur l'appareil. */
     function boutonMaj(etat) {
+      if (etat === 'pret' && demande) { recharger(); return; }   /* demandée dans les réglages : on y va */
       var b = $('#maj-appli');
       if (!b) {
         b = document.createElement('button');
@@ -482,33 +489,24 @@
         document.body.appendChild(b);
       }
       b.setAttribute('data-etat', etat);
-      if (etat === 'pret' && demande) recharger();
     }
     function appuyer() {
       var b = $('#maj-appli'); if (!b) return;
-      var etat = b.getAttribute('data-etat');
-      if (etat === 'montrer') {
+      if (b.getAttribute('data-etat') === 'montrer') {
         b.parentNode.removeChild(b);
         if (versionIci) store.set('version', versionIci);
         Nouveautes.montrer(true);
-      } else if (etat === 'pret') recharger();
-      else {
-        demande = true; b.classList.add('charge');
-        $('small', b).textContent = 'Téléchargement…';
-      }
+      } else recharger();
     }
+    /* la nouvelle version n'a pas pu arriver en entier : l'ancienne reste en service, on réessaiera */
     function abandon() {
-      var b = $('#maj-appli');
-      if (b && b.getAttribute('data-etat') === 'attente') {
-        b.parentNode.removeChild(b);
-        if (demande) toast('La mise à jour n’a pas pu se télécharger. Elle reviendra plus tard.', 5000);
-      }
+      if (demande) toast('La mise à jour n’a pas pu se télécharger complètement. Réessayez dans quelques minutes.', 6000);
       demande = false;
     }
     /* bouton des réglages : chercher tout de suite une nouvelle version */
     function verifier(bouton) {
       if (!swOk) return;
-      if ($('#maj-appli')) { demande = true; appuyer(); return; }
+      if ($('#maj-appli')) { appuyer(); return; }
       if (navigator.onLine === false) { toast('Pas d’Internet : connectez-vous pour vérifier les mises à jour.', 5000); return; }
       if (bouton) bouton.disabled = true;
       navigator.serviceWorker.getRegistration().then(function (reg) {
@@ -516,9 +514,12 @@
         return reg.update().then(function () { return reg; });
       }).then(function (reg) {
         if (bouton) bouton.disabled = false;
-        if (!$('#maj-appli') && (reg.installing || reg.waiting)) boutonMaj('attente');
-        if ($('#maj-appli')) { demande = true; appuyer(); }
-        else toast('Vous avez déjà la dernière version.', 4000);
+        if ($('#maj-appli')) { appuyer(); return; }
+        var w = reg.installing || reg.waiting;
+        if (w && w.state !== 'redundant') {
+          demande = true;
+          toast('Nouvelle version trouvée : téléchargement…', 8000);
+        } else toast('Vous avez déjà la dernière version.', 4000);
       }, function () {
         if (bouton) bouton.disabled = false;
         toast('Impossible de vérifier pour le moment. Réessayez plus tard.', 5000);
@@ -552,10 +553,10 @@
         document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - dernier > 60000) voir(); });
         window.addEventListener('online', voir);
         setInterval(function () { if (!document.hidden) voir(); }, 5 * 60000);
-        /* une nouvelle version commence à se télécharger : le bouton apparaît tout de suite */
+        /* une nouvelle version se télécharge : si elle échoue (fichiers pas encore à jour sur le réseau),
+           l'ancienne reste en service et l'appli réessaiera à la prochaine vérification */
         var suivre = function (w) {
           if (!w || !navigator.serviceWorker.controller) return;   /* toute première installation : rien à annoncer */
-          if (!$('#maj-appli')) boutonMaj('attente');
           w.addEventListener('statechange', function () { if (w.state === 'redundant') abandon(); });
         };
         reg.addEventListener('updatefound', function () { suivre(reg.installing); });
@@ -707,6 +708,37 @@
         '</div></div>';
     }
 
+    /* page « La nouvelle icône » : un téléphone garde l'ancienne icône d'une application déjà installée.
+       L'ajout se fait depuis installer.html, que l'appli ne garde jamais en copie : son icône est toujours la dernière. */
+    function pageIcone() {
+      var lienInst = SITE + 'installer.html';
+      var court = lienInst.replace(/^https:\/\//, '');
+      var sauver = '<button class="btn" type="button" data-appli="sauvegarde">' + ic('copier') + 'Copier ma sauvegarde</button>';
+      var blocIos = '<section class="carte"><h3>Sur iPhone et iPad</h3>' +
+        '<p>L’iPhone ne change jamais l’icône d’une application déjà installée : il faut ajouter La Bible une nouvelle fois, puis retirer l’ancienne. Faites les étapes dans l’ordre : vos favoris et vos notes vous suivent.</p>' +
+        '<ol class="etapes">' +
+        '<li>Ouvrez la page d’installation dans <b>Safari</b> :<p class="act">' + (installee
+          ? '<a class="btn p" href="' + esc('x-safari-' + lienInst) + '">' + ic('ouvrir') + 'Ouvrir dans Safari</a>'
+          : '<a class="btn p" href="installer.html">' + ic('ouvrir') + 'Ouvrir la page d’installation</a>') + '</p>' +
+        '<small>Rien ne se passe ? Ouvrez l’application Safari et tapez l’adresse : <b>' + esc(court) + '</b></small></li>' +
+        '<li>Dans Safari, touchez ' + TROIS + ' puis ' + PARTAGE + ' <b>Partager</b>, puis ' + AJOUT + ' <b>Sur l’écran d’accueil</b> et <b>Ajouter</b>.<small>Une deuxième icône La Bible apparaît : celle avec la croix.</small></li>' +
+        '<li>Revenez ici, dans l’ancienne icône, et touchez :<p class="act">' + sauver + '</p><small>Elle contient vos favoris, notes, surlignages et chapitres lus.</small></li>' +
+        '<li>Ouvrez la <b>nouvelle</b> icône, allez dans <b>Plus › Réglages</b>, touchez « Importer une sauvegarde », collez (appui long, puis Coller) et touchez <b>Importer</b>.</li>' +
+        '<li>Supprimez l’ancienne icône : appui long dessus, « Supprimer l’app », puis « Supprimer ».</li></ol></section>';
+      var blocAndroid = '<section class="carte"><h3>Sur Android</h3>' +
+        '<p>Android remplace l’icône tout seul, en général dans les jours qui suivent : en ouvrant La Bible, Chrome voit la nouvelle icône et peut vous demander de l’accepter. Il n’y a rien d’autre à faire.</p>' +
+        '<p>Pour l’avoir tout de suite, ou si l’ancienne est encore là après quelques jours :</p>' +
+        '<ol class="etapes">' +
+        '<li>Touchez :<p class="act">' + sauver + '</p><small>Elle contient vos favoris, notes, surlignages et chapitres lus.</small></li>' +
+        '<li>Désinstallez La Bible : appui long sur son icône, puis « Désinstaller » (ou « Infos sur l’appli », puis « Désinstaller »).</li>' +
+        '<li>Ouvrez <b>Chrome</b> à l’adresse <b>' + esc(SITE.replace(/^https:\/\//, '')) + '</b> et touchez <b>Installer</b> (ou le menu ⋮, puis « Installer l’application »).</li>' +
+        '<li>Vos favoris ont disparu ? Dans La Bible : <b>Plus › Réglages</b>, « Importer une sauvegarde », collez puis <b>Importer</b>.</li></ol></section>';
+      var blocs = ios ? blocIos : android ? blocAndroid : '<section class="carte"><h3>Sur ordinateur</h3><p>L’icône change d’elle-même. Sur les téléphones, voici quoi faire :</p></section>' + blocIos + blocAndroid;
+      return '<div class="wrap narrow page-appli page-icone"><h1>La nouvelle icône</h1>' +
+        '<div class="icone-montre"><img src="img/icone-croix-192.png" alt="" width="96" height="96"><p class="resume">La croix blanche sur fond noir, avec « Bible » en dessous.</p></div>' +
+        '<div class="reg">' + blocs + '</div></div>';
+    }
+
     /* mise à jour de ce qui est affiché quand l'installation ou la copie avance */
     function maj(quoi) {
       if (typeof vue === 'undefined' || !vue) return;
@@ -726,6 +758,7 @@
       if (a === 'installer') installer();
       else if (a === 'guide') guide();
       else if (a === 'copier') copier(adresse, 'Lien copié');
+      else if (a === 'sauvegarde') copier(texteSauvegarde(), 'Sauvegarde copiée : ouvrez maintenant la nouvelle icône');
       else if (a === 'partager') partager();
       else if (a === 'tout') { toutCopier(); if (copie) { copie.enCours = true; copie.rates = 0; } maj('copie'); }
       else if (a === 'masquer') {
@@ -734,7 +767,7 @@
         toast('Vous retrouverez « Installer l’application » dans ' + (window.innerWidth >= 960 ? 'le menu de gauche.' : 'l’onglet « Plus ».'), 4500);
       }
     });
-    return { carte: carte, page: page, libelle: libelle, etat: function () { versSW('etat'); }, verifier: verifier, swOk: swOk };
+    return { carte: carte, page: page, pageIcone: pageIcone, libelle: libelle, etat: function () { versSW('etat'); }, verifier: verifier, swOk: swOk };
   })();
 
   /* ================= navigation ================= */
@@ -1462,6 +1495,12 @@
     Appli.etat();
   };
 
+  /* ================= LA NOUVELLE ICÔNE ================= */
+  ROUTES.icone = function () {
+    titre('La nouvelle icône');
+    main.innerHTML = Appli.pageIcone();
+  };
+
   /* ================= RÉGLAGES ================= */
   ROUTES.reglages = function () {
     titre('Réglages');
@@ -1489,10 +1528,11 @@
         bascule('suite', 'Continuer au chapitre suivant') + bascule('suivre', 'Faire défiler le texte pendant la lecture') +
         '<p><button class="btn" id="r-essai">' + ic('ecouter') + 'Essayer la voix</button></p>' : '<p class="sous">La lecture à voix haute n\'est pas disponible sur cet appareil ou ce navigateur.</p>') + '</section>' +
       '<section class="carte"><h3>' + (Appli.swOk ? 'Mises à jour' : 'Nouveautés') + '</h3>' +
-      (Appli.swOk ? '<p class="sous">Quand une nouvelle version est publiée, le bouton « Nouvelle mise à jour faite par ' + esc(Nouveautes.auteur) + ' » apparaît : touchez-le pour la recevoir.' +
-        (store.get('versionDate', 0) ? ' Version actuelle reçue le ' + new Date(store.get('versionDate', 0)).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) + '.' : '') + '</p>' : '') +
+      (Nouveautes.numero ? '<p class="version-ici">Version installée : <b>n° ' + Nouveautes.numero + '</b>' + (Nouveautes.dateVersion ? ', du ' + esc(Nouveautes.dateVersion) : '') + '.</p>' : '') +
+      (Appli.swOk ? '<p class="sous">Quand une nouvelle version est publiée, le bouton « Nouvelle mise à jour faite par ' + esc(Nouveautes.auteur) + ' » apparaît : touchez-le pour la recevoir. Le numéro ci-dessus permet de vérifier que chacun a la dernière.</p>' : '') +
       '<p style="display:flex;gap:10px;flex-wrap:wrap">' + (Appli.swOk ? '<button class="btn" type="button" id="r-maj">Vérifier les mises à jour</button>' : '') +
-      '<button class="btn" type="button" id="r-nouv">Voir les nouveautés</button></p></section>' +
+      '<button class="btn" type="button" id="r-nouv">Voir les nouveautés</button>' +
+      (Appli.swOk ? '<a class="btn" href="#icone">La nouvelle icône</a>' : '') + '</p></section>' +
       '<section class="carte"><h3>Sauvegarde</h3><p class="sous">Vos favoris, notes, surlignages et chapitres lus restent sur cet appareil. Pour les transférer, copiez la sauvegarde puis collez-la sur l\'autre appareil.</p>' +
       '<p style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="r-exp">' + ic('copier') + 'Copier la sauvegarde</button><button class="btn" id="r-imp">Importer une sauvegarde</button><button class="btn r" id="r-raz">Effacer la progression</button></p></section>' +
       '</div></div>';
@@ -1516,10 +1556,7 @@
         if (cb.dataset.b === 'sons') { if (R.sons) Son.jouer(Son.voulu() || 'vent'); else Son.couper(true); Son.maj(); }
       };
     });
-    $('#r-exp').onclick = function () {
-      var d = JSON.stringify({ app: 'bible-en-famille', v: 1, lu: LU, favoris: FAV, surlignages: HL, notes: NOTES, reglages: R, plan: store.get('plan', null), quizRecord: store.get('quizRecord', 0) });
-      copier(d);
-    };
+    $('#r-exp').onclick = function () { copier(texteSauvegarde(), 'Sauvegarde copiée'); };
     $('#r-imp').onclick = function () {
       ouvrirModal('<h3>Importer une sauvegarde</h3><p class="sous">Collez ici le texte copié depuis l\'autre appareil. Les éléments s\'ajoutent à ceux déjà présents.</p><textarea id="imp-txt"></textarea><p style="display:flex;gap:10px"><button class="btn p" id="imp-ok">Importer</button><button class="btn" data-fermer>Annuler</button></p>',
         function (bx) {

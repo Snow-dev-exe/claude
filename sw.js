@@ -6,19 +6,19 @@
 'use strict';
 
 /* <liste> */
-var VERSION = 'b408e5659efc';
-var TAILLE = 22591032;
+var VERSION = 'e4a60e5cb959';
+var TAILLE = 22596646;
 var COEUR = ["index.html", "manifest.webmanifest", "css/app.css", "js/ambiances.js", "js/app.js", "js/contenu.js", "js/images.js", "js/livres.js", "js/nouveautes.js", "data/chapitres.js", "fonts/eb-garamond-latin-400-italic.woff2", "fonts/eb-garamond-latin-400-normal.woff2", "fonts/eb-garamond-latin-600-normal.woff2", "fonts/source-sans-3-latin-400-normal.woff2", "fonts/source-sans-3-latin-600-normal.woff2", "fonts/source-sans-3-latin-700-normal.woff2", "img/icone.svg"];
 var FICHIERS = [
   ["index.html", "1cacd0a624"],
   ["manifest.webmanifest", "d53a804d8d"],
-  ["css/app.css", "5676a1cf6e"],
+  ["css/app.css", "bbad59f606"],
   ["js/ambiances.js", "b2a4687964"],
-  ["js/app.js", "af42413129"],
+  ["js/app.js", "3eea9c28aa"],
   ["js/contenu.js", "cbe3431875"],
   ["js/images.js", "714e250615"],
   ["js/livres.js", "2f84e84bfa"],
-  ["js/nouveautes.js", "9f8d719665"],
+  ["js/nouveautes.js", "8650eb899c"],
   ["data/chapitres.js", "9fed119596"],
   ["fonts/eb-garamond-latin-400-italic.woff2", "fc5851c446"],
   ["fonts/eb-garamond-latin-400-normal.woff2", "912929dba0"],
@@ -234,25 +234,79 @@ function chemin(url) {
   return Object.prototype.hasOwnProperty.call(REV, p) ? p : null;
 }
 
+/* Chaque fichier reçu est vérifié : son empreinte doit être celle de la liste ci-dessus.
+   Juste après une publication, le réseau (cache du serveur, de l'opérateur…) peut encore
+   rendre l'ancien fichier sous la nouvelle adresse : le téléphone affichait alors « mis à jour »
+   en gardant l'ancienne version. Une copie qui n'est pas la bonne n'est jamais gardée. */
+function empreinte(buf) {
+  return crypto.subtle.digest('SHA-256', buf).then(function (h) {
+    var o = new Uint8Array(h), s = '';
+    for (var i = 0; i < 5; i++) s += (o[i] < 16 ? '0' : '') + o[i].toString(16);
+    return s;
+  });
+}
+function conforme(r, p) {
+  if (!self.crypto || !crypto.subtle) return Promise.resolve(true);
+  return r.clone().arrayBuffer().then(empreinte).then(function (h) { return h === REV[p]; });
+}
+function recevoir(url) {
+  return fetch(url, { cache: 'no-store' }).then(function (r) {
+    if (r.status !== 200) throw new Error(url + ' : ' + r.status);
+    return r;
+  });
+}
+/* télécharge la version actuelle d'un fichier ; si le réseau rend une ancienne copie,
+   on redemande à une adresse jamais vue (qui oblige les caches à aller la chercher) */
 function telecharger(c, p) {
-  return fetch(cle(p)).then(function (r) {
-    if (r.status !== 200) throw new Error(p + ' : ' + r.status);
+  return recevoir(cle(p)).then(function (r) {
+    return conforme(r, p).then(function (ok) {
+      if (ok) return r;
+      return recevoir(cle(p) + '&t=' + Date.now()).then(function (r2) {
+        return conforme(r2, p).then(function (ok2) {
+          if (!ok2) throw new Error(p + ' : le réseau rend encore une ancienne copie');
+          return r2;
+        });
+      });
+    });
+  }).then(function (r) {
     return c.put(cle(p), r.clone()).then(function () { return r; });
   });
 }
 
+/* copies réparées pendant l'installation : mises en place seulement à l'activation,
+   pour que la version en service ne mélange jamais anciens et nouveaux fichiers */
+var REPAREES = CACHE + ' (réparées)';
+
+/* installation d'une nouvelle version : tout le cœur de l'application doit être là et juste,
+   sinon l'installation échoue, l'ancienne version reste en service et on réessaiera plus tard */
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) {
+  e.waitUntil(caches.delete(REPAREES).then(function () {
+    return Promise.all([caches.open(CACHE), caches.open(REPAREES)]);
+  }).then(function (cs) {
+    var c = cs[0], rep = cs[1];
     return Promise.all(COEUR.map(function (p) {
-      return c.match(cle(p)).then(function (r) { return r || telecharger(c, p); });
+      return c.match(cle(p)).then(function (r) {
+        if (!r) return telecharger(c, p);   /* adresse nouvelle : la version en service ne la lit pas */
+        return conforme(r, p).then(function (ok) { if (!ok) return telecharger(rep, p); });
+      });
     }));
   }).then(function () { return self.skipWaiting(); }));
 });
 
-/* nouvelle version : on oublie les copies des fichiers qui ont changé ou disparu */
+/* nouvelle version : on met en place les copies réparées,
+   puis on oublie les copies des fichiers qui ont changé ou disparu */
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
-    return c.keys().then(function (reqs) {
+    return caches.has(REPAREES).then(function (a) {
+      if (!a) return;
+      return caches.open(REPAREES).then(function (rep) {
+        return rep.keys().then(function (reqs) {
+          return Promise.all(reqs.map(function (q) {
+            return rep.match(q).then(function (r) { if (r) return c.put(q, r); });
+          }));
+        });
+      }).then(function () { return caches.delete(REPAREES); });
+    }).then(function () { return c.keys(); }).then(function (reqs) {
       var garder = {};
       FICHIERS.forEach(function (f) { garder[cle(f[0])] = true; });
       return Promise.all(reqs.map(function (r) { if (!garder[r.url]) return c.delete(r); }));
