@@ -1,7 +1,7 @@
 import { notifyStore, type NotifyState } from './notify';
 import { settingsStore, type Settings } from './settings';
 import { errorStore } from './errors';
-import { platform, unblockHelp, type PlatformKind } from './platform';
+import { isEmbedded, platform, unblockHelp, type PlatformKind } from './platform';
 import { shortDate } from './time';
 
 export type CheckStatus = 'ok' | 'warn' | 'error' | 'info';
@@ -31,6 +31,8 @@ export function runChecks({ n, s, p, errors24h, webgl, storage, now }: HealthInp
 
   if (!wantsAny) {
     checks.push({ id: 'notif', label: 'Notifications', status: 'info', detail: 'Tous les rappels sont désactivés.' });
+  } else if (n.permission === 'unsupported' && p === 'web' && isEmbedded()) {
+    checks.push({ id: 'notif', label: 'Notifications', status: 'info', detail: 'Aperçu dans une page : les rappels et notifications fonctionnent dans l’application installée (iPhone, Android ou ordinateur).' });
   } else if (n.permission === 'unsupported') {
     checks.push({
       id: 'notif',

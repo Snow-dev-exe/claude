@@ -2,6 +2,7 @@ import type { PlanItem } from '../planner';
 import { reportError } from '../errors';
 import type { NotifyDriver, Permission } from './types';
 import { playSound } from '../sound';
+import { isEmbedded } from '../platform';
 
 /**
  * Navigateur : notifications tant que la page (ou l'app installée) est ouverte.
@@ -14,7 +15,8 @@ export function createWebDriver(): NotifyDriver {
   let openRoute: (route: string) => void = () => {};
   const fired = new Set<string>();
 
-  const supported = typeof window !== 'undefined' && 'Notification' in window;
+  // Dans un cadre (aperçu intégré), les navigateurs refusent les demandes d'autorisation.
+  const supported = typeof window !== 'undefined' && 'Notification' in window && !isEmbedded();
 
   async function show(item: Pick<PlanItem, 'title' | 'body' | 'route'> & { id?: number }) {
     if (!supported || Notification.permission !== 'granted') return;

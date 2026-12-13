@@ -31,6 +31,15 @@ export function platform(): PlatformKind {
 
 export const isNative = () => Capacitor.isNativePlatform();
 
+/** Page affichée dans un cadre (aperçu intégré) : les navigateurs y bloquent notifications et mode hors ligne. */
+export function isEmbedded(): boolean {
+  try {
+    return typeof window !== 'undefined' && window.self !== window.top;
+  } catch {
+    return true;
+  }
+}
+
 /** Où réactiver les notifications quand elles ont été refusées, selon l'appareil. */
 export function unblockHelp(p: PlatformKind = platform()): string {
   switch (p) {

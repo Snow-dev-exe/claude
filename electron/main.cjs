@@ -8,7 +8,7 @@
  */
 'use strict';
 
-const { app, BrowserWindow, Menu, Notification, Tray, ipcMain, nativeImage, powerMonitor, shell } = require('electron');
+const { app, BrowserWindow, Menu, Notification, Tray, ipcMain, nativeImage, powerMonitor, session, shell } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -422,6 +422,9 @@ if (!app.requestSingleInstanceLock()) {
 
   app.whenReady().then(() => {
     if (process.platform !== 'darwin') Menu.setApplicationMenu(null);
+    // Aucune connexion extérieure : sans cela, Electron télécharge des dictionnaires d'orthographe chez Google.
+    session.defaultSession.setSpellCheckerEnabled(false);
+    session.defaultSession.setSpellCheckerLanguages([]);
     registerIpc();
 
     // Rappels repris immédiatement, avant même l'ouverture de l'interface.

@@ -6,7 +6,7 @@ import { StatusDot, Switch } from '../components/ui';
 import { runFix } from '../components/Health';
 import { ALL_HOURS, DAY_HOURS, MAX_VERSE_TIMES, normalizeTime, updateSettings, useSettings } from '../lib/settings';
 import { sendTest, useNotify } from '../lib/notify';
-import { platform, platformLabel, unblockHelp } from '../lib/platform';
+import { isEmbedded, platform, platformLabel, unblockHelp } from '../lib/platform';
 import { nearbyMirror, partOfDay, shortDate, spokenTime } from '../lib/time';
 import { THEMES } from '../lib/verses';
 import { reportError } from '../lib/errors';
@@ -29,6 +29,9 @@ export function Reminders() {
   if (!wantsAny) {
     status = 'info';
     statusText = 'Tous les rappels sont désactivés.';
+  } else if (n.permission === 'unsupported' && isEmbedded()) {
+    status = 'info';
+    statusText = 'Aperçu dans une page : les rappels et notifications fonctionnent dans l’application installée (iPhone, Android ou ordinateur).';
   } else if (n.permission === 'unsupported') {
     status = 'error';
     statusText = 'Les notifications ne sont pas disponibles ici.';

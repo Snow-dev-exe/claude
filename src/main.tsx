@@ -11,7 +11,7 @@ import { loadSettings, settingsStore } from './lib/settings';
 import { installGlobalErrorHandlers, loadErrors, onNewError, reportError } from './lib/errors';
 import { ensureScheduled, initNotifications, refreshStatus } from './lib/notify';
 import { healthEnv } from './lib/health';
-import { isNative, platform } from './lib/platform';
+import { isEmbedded, isNative, platform } from './lib/platform';
 import { navigate, toast } from './lib/ui';
 
 async function boot() {
@@ -73,7 +73,7 @@ async function boot() {
       const { StatusBar, Style } = await import('@capacitor/status-bar');
       await StatusBar.setStyle({ style: Style.Dark }).catch(() => {});
     }
-  } else if (platform() === 'web' && 'serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  } else if (platform() === 'web' && !isEmbedded() && 'serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('./sw.js').catch((e) => reportError(e, 'Mode hors ligne', 'warning'));
   }
 
