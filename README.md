@@ -93,7 +93,7 @@ Rends le fichier exécutable (`chmod +x Kairos-…-linux.AppImage`) puis lance-l
 Ce dépôt est actuellement **public** : n'importe qui peut voir le code et télécharger l'application. Pour la garder privée :
 *Settings › General › Danger Zone › Change repository visibility › Make private*.
 
-En privé, il faut être connecté à ton compte GitHub pour télécharger les fichiers. La fabrication automatique consomme alors des minutes du forfait gratuit (2 000 min/mois, les minutes Mac comptent ×10) : une fabrication complète en utilise environ 150 à 200. Elle se relance aussi à la main : *Actions › Fabriquer Kairos › Run workflow*.
+En privé, il faut être connecté à ton compte GitHub pour télécharger les fichiers. La fabrication automatique consomme alors des minutes du forfait gratuit (2 000 min/mois à ce jour, les minutes Mac comptent ×10 et Windows ×2) : une fabrication complète en utilise environ 45. Elle se relance aussi à la main : *Actions › Fabriquer Kairos › Run workflow*.
 
 ### Clé de signature Android personnelle (facultatif)
 
