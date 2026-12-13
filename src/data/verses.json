@@ -1,0 +1,963 @@
+{
+ "source": "Louis Segond 1910 — domaine public (ebible.org)",
+ "themes": [
+  {
+   "id": "paix",
+   "name": "Paix"
+  },
+  {
+   "id": "force",
+   "name": "Force & courage"
+  },
+  {
+   "id": "esperance",
+   "name": "Espérance"
+  },
+  {
+   "id": "amour",
+   "name": "Amour"
+  },
+  {
+   "id": "confiance",
+   "name": "Confiance"
+  },
+  {
+   "id": "protection",
+   "name": "Protection"
+  },
+  {
+   "id": "reconfort",
+   "name": "Réconfort"
+  },
+  {
+   "id": "sagesse",
+   "name": "Sagesse"
+  },
+  {
+   "id": "gratitude",
+   "name": "Gratitude & louange"
+  },
+  {
+   "id": "grace",
+   "name": "Pardon & grâce"
+  },
+  {
+   "id": "priere",
+   "name": "Prière"
+  },
+  {
+   "id": "foi",
+   "name": "Foi"
+  }
+ ],
+ "verses": [
+  {
+   "id": "JOH14.27",
+   "ref": "Jean 14:27",
+   "text": "Je vous laisse la paix, je vous donne ma paix. Je ne vous donne pas comme le monde donne. Que votre cœur ne se trouble point, et ne s’alarme point.",
+   "theme": "paix"
+  },
+  {
+   "id": "PHI4.6-7",
+   "ref": "Philippiens 4:6-7",
+   "text": "Ne vous inquiétez de rien; mais en toute chose faites connaître vos besoins à Dieu par des prières et des supplications, avec des actions de grâces. Et la paix de Dieu, qui surpasse toute intelligence, gardera vos cœurs et vos pensées en Jésus-Christ.",
+   "theme": "paix"
+  },
+  {
+   "id": "ISA26.3",
+   "ref": "Ésaïe 26:3",
+   "text": "A celui qui est ferme dans ses sentiments Tu assures la paix, la paix, Parce qu’il se confie en toi.",
+   "theme": "paix"
+  },
+  {
+   "id": "MAT11.28-29",
+   "ref": "Matthieu 11:28-29",
+   "text": "Venez à moi, vous tous qui êtes fatigués et chargés, et je vous donnerai du repos. Prenez mon joug sur vous et recevez mes instructions, car je suis doux et humble de cœur; et vous trouverez du repos pour vos âmes.",
+   "theme": "paix"
+  },
+  {
+   "id": "NUM6.24-26",
+   "ref": "Nombres 6:24-26",
+   "text": "Que l’Éternel te bénisse, et qu’il te garde! Que l’Éternel fasse luire sa face sur toi, et qu’il t’accorde sa grâce! Que l’Éternel tourne sa face vers toi, et qu’il te donne la paix!",
+   "theme": "paix"
+  },
+  {
+   "id": "PSA4.9",
+   "ref": "Psaume 4:9",
+   "text": "Je me couche et je m’endors en paix, Car toi seul, ô Éternel! tu me donnes la sécurité dans ma demeure.",
+   "theme": "paix"
+  },
+  {
+   "id": "COL3.15",
+   "ref": "Colossiens 3:15",
+   "text": "Et que la paix de Christ, à laquelle vous avez été appelés pour former un seul corps, règne dans vos cœurs. Et soyez reconnaissants.",
+   "theme": "paix"
+  },
+  {
+   "id": "2TH3.16",
+   "ref": "2 Thessaloniciens 3:16",
+   "text": "Que le Seigneur de la paix vous donne lui-même la paix en tout temps, de toute manière! Que le Seigneur soit avec vous tous!",
+   "theme": "paix"
+  },
+  {
+   "id": "JOH16.33",
+   "ref": "Jean 16:33",
+   "text": "Je vous ai dit ces choses, afin que vous ayez la paix en moi. Vous aurez des tribulations dans le monde; mais prenez courage, j’ai vaincu le monde.",
+   "theme": "paix"
+  },
+  {
+   "id": "PSA29.11",
+   "ref": "Psaume 29:11",
+   "text": "L’Éternel donne la force à son peuple; L’Éternel bénit son peuple et le rend heureux.",
+   "theme": "paix"
+  },
+  {
+   "id": "ROM15.13",
+   "ref": "Romains 15:13",
+   "text": "Que le Dieu de l’espérance vous remplisse de toute joie et de toute paix dans la foi, pour que vous abondiez en espérance, par la puissance du Saint-Esprit!",
+   "theme": "paix"
+  },
+  {
+   "id": "JOS1.9",
+   "ref": "Josué 1:9",
+   "text": "Ne t’ai-je pas donné cet ordre: Fortifie-toi et prends courage? Ne t’effraie point et ne t’épouvante point, car l’Éternel, ton Dieu, est avec toi dans tout ce que tu entreprendras.",
+   "theme": "force"
+  },
+  {
+   "id": "ISA40.29",
+   "ref": "Ésaïe 40:29",
+   "text": "Il donne de la force à celui qui est fatigué, Et il augmente la vigueur de celui qui tombe en défaillance.",
+   "theme": "force"
+  },
+  {
+   "id": "ISA40.31",
+   "ref": "Ésaïe 40:31",
+   "text": "Mais ceux qui se confient en l’Éternel renouvellent leur force. Ils prennent le vol comme les aigles; Ils courent, et ne se lassent point, Ils marchent, et ne se fatiguent point.",
+   "theme": "force"
+  },
+  {
+   "id": "PHI4.13",
+   "ref": "Philippiens 4:13",
+   "text": "Je puis tout par celui qui me fortifie.",
+   "theme": "force"
+  },
+  {
+   "id": "ISA41.10",
+   "ref": "Ésaïe 41:10",
+   "text": "Ne crains rien, car je suis avec toi; Ne promène pas des regards inquiets, car je suis ton Dieu; Je te fortifie, je viens à ton secours, Je te soutiens de ma droite triomphante.",
+   "theme": "force"
+  },
+  {
+   "id": "2TI1.7",
+   "ref": "2 Timothée 1:7",
+   "text": "Car ce n’est pas un esprit de timidité que Dieu nous a donné, mais un esprit de force, d’amour et de sagesse.",
+   "theme": "force"
+  },
+  {
+   "id": "DEU31.6",
+   "ref": "Deutéronome 31:6",
+   "text": "Fortifiez-vous et ayez du courage! Ne craignez point et ne soyez point effrayés devant eux; car l’Éternel, ton Dieu, marchera lui-même avec toi, il ne te délaissera point, il ne t’abandonnera point.",
+   "theme": "force"
+  },
+  {
+   "id": "PSA27.1",
+   "ref": "Psaume 27:1",
+   "text": "L’Éternel est ma lumière et mon salut: De qui aurais-je crainte? L’Éternel est le soutien de ma vie: De qui aurais-je peur?",
+   "theme": "force"
+  },
+  {
+   "id": "PSA28.7",
+   "ref": "Psaume 28:7",
+   "text": "L’Éternel est ma force et mon bouclier; En lui mon cœur se confie, et je suis secouru; J’ai de l’allégresse dans le cœur, Et je le loue par mes chants.",
+   "theme": "force"
+  },
+  {
+   "id": "2CO12.9",
+   "ref": "2 Corinthiens 12:9",
+   "text": "… et il m’a dit: Ma grâce te suffit, car ma puissance s’accomplit dans la faiblesse. Je me glorifierai donc bien plus volontiers de mes faiblesses, afin que la puissance de Christ repose sur moi.",
+   "theme": "force"
+  },
+  {
+   "id": "EPH6.10",
+   "ref": "Éphésiens 6:10",
+   "text": "Au reste, fortifiez-vous dans le Seigneur, et par sa force toute-puissante.",
+   "theme": "force"
+  },
+  {
+   "id": "PSA46.2",
+   "ref": "Psaume 46:2",
+   "text": "Dieu est pour nous un refuge et un appui, Un secours qui ne manque jamais dans la détresse.",
+   "theme": "force"
+  },
+  {
+   "id": "JER29.11",
+   "ref": "Jérémie 29:11",
+   "text": "Car je connais les projets que j’ai formés sur vous, dit l’Éternel, projets de paix et non de malheur, afin de vous donner un avenir et de l’espérance.",
+   "theme": "esperance"
+  },
+  {
+   "id": "LAM3.22-23",
+   "ref": "Lamentations 3:22-23",
+   "text": "Les bontés de l’Éternel ne sont pas épuisées, Ses compassions ne sont pas à leur terme; Elles se renouvellent chaque matin. Oh! Que ta fidélité est grande!",
+   "theme": "esperance"
+  },
+  {
+   "id": "PSA42.12",
+   "ref": "Psaume 42:12",
+   "text": "Pourquoi t’abats-tu, mon âme, et gémis-tu au-dedans de moi? Espère en Dieu, car je le louerai encore; Il est mon salut et mon Dieu.",
+   "theme": "esperance"
+  },
+  {
+   "id": "ROM8.28",
+   "ref": "Romains 8:28",
+   "text": "Nous savons, du reste, que toutes choses concourent au bien de ceux qui aiment Dieu, de ceux qui sont appelés selon son dessein.",
+   "theme": "esperance"
+  },
+  {
+   "id": "HEB11.1",
+   "ref": "Hébreux 11:1",
+   "text": "Or la foi est une ferme assurance des choses qu’on espère, une démonstration de celles qu’on ne voit pas.",
+   "theme": "esperance"
+  },
+  {
+   "id": "ISA43.19",
+   "ref": "Ésaïe 43:19",
+   "text": "Voici, je vais faire une chose nouvelle, sur le point d’arriver: Ne la connaîtrez-vous pas? Je mettrai un chemin dans le désert, Et des fleuves dans la solitude.",
+   "theme": "esperance"
+  },
+  {
+   "id": "PRO23.18",
+   "ref": "Proverbes 23:18",
+   "text": "Car il est un avenir, Et ton espérance ne sera pas anéantie.",
+   "theme": "esperance"
+  },
+  {
+   "id": "ROM8.18",
+   "ref": "Romains 8:18",
+   "text": "J’estime que les souffrances du temps présent ne sauraient être comparées à la gloire à venir qui sera révélée pour nous.",
+   "theme": "esperance"
+  },
+  {
+   "id": "REV21.4",
+   "ref": "Apocalypse 21:4",
+   "text": "Il essuiera toute larme de leurs yeux, et la mort ne sera plus, et il n’y aura plus ni deuil, ni cri, ni douleur, car les premières choses ont disparu.",
+   "theme": "esperance"
+  },
+  {
+   "id": "PSA30.6",
+   "ref": "Psaume 30:6",
+   "text": "Car sa colère dure un instant, Mais sa grâce toute la vie; Le soir arrivent les pleurs, Et le matin l’allégresse.",
+   "theme": "esperance"
+  },
+  {
+   "id": "ROM12.12",
+   "ref": "Romains 12:12",
+   "text": "Réjouissez-vous en espérance. Soyez patients dans l’affliction. Persévérez dans la prière.",
+   "theme": "esperance"
+  },
+  {
+   "id": "JOH3.16",
+   "ref": "Jean 3:16",
+   "text": "Car Dieu a tant aimé le monde qu’il a donné son Fils unique, afin que quiconque croit en lui ne périsse point, mais qu’il ait la vie éternelle.",
+   "theme": "amour"
+  },
+  {
+   "id": "1CO13.4-7",
+   "ref": "1 Corinthiens 13:4-7",
+   "text": "La charité est patiente, elle est pleine de bonté; la charité n’est point envieuse; la charité ne se vante point, elle ne s’enfle point d’orgueil, elle ne fait rien de malhonnête, elle ne cherche point son intérêt, elle ne s’irrite point, elle ne soupçonne point le mal, elle ne se réjouit point de l’injustice, mais elle se réjouit de la vérité; elle excuse tout, elle croit tout, elle espère tout, elle supporte tout.",
+   "theme": "amour"
+  },
+  {
+   "id": "ROM8.38-39",
+   "ref": "Romains 8:38-39",
+   "text": "Car j’ai l’assurance que ni la mort ni la vie, ni les anges ni les dominations, ni les choses présentes ni les choses à venir, ni les puissances, ni la hauteur, ni la profondeur, ni aucune autre créature ne pourra nous séparer de l’amour de Dieu manifesté en Jésus-Christ notre Seigneur.",
+   "theme": "amour"
+  },
+  {
+   "id": "1JO4.8",
+   "ref": "1 Jean 4:8",
+   "text": "Celui qui n’aime pas n’a pas connu Dieu, car Dieu est amour.",
+   "theme": "amour"
+  },
+  {
+   "id": "1JO4.18",
+   "ref": "1 Jean 4:18",
+   "text": "La crainte n’est pas dans l’amour, mais l’amour parfait bannit la crainte; car la crainte suppose un châtiment, et celui qui craint n’est pas parfait dans l’amour.",
+   "theme": "amour"
+  },
+  {
+   "id": "1JO4.19",
+   "ref": "1 Jean 4:19",
+   "text": "Pour nous, nous l’aimons, parce qu’il nous a aimés le premier.",
+   "theme": "amour"
+  },
+  {
+   "id": "JER31.3",
+   "ref": "Jérémie 31:3",
+   "text": "De loin l’Éternel se montre à moi: Je t’aime d’un amour éternel; C’est pourquoi je te conserve ma bonté.",
+   "theme": "amour"
+  },
+  {
+   "id": "ZEP3.17",
+   "ref": "Sophonie 3:17",
+   "text": "L’Éternel, ton Dieu, est au milieu de toi, comme un héros qui sauve; Il fera de toi sa plus grande joie; Il gardera le silence dans son amour; Il aura pour toi des transports d’allégresse.",
+   "theme": "amour"
+  },
+  {
+   "id": "JOH15.12",
+   "ref": "Jean 15:12",
+   "text": "C’est ici mon commandement: Aimez-vous les uns les autres, comme je vous ai aimés.",
+   "theme": "amour"
+  },
+  {
+   "id": "1PE4.8",
+   "ref": "1 Pierre 4:8",
+   "text": "Avant tout, ayez les uns pour les autres une ardente charité, car La charité couvre une multitude de péchés.",
+   "theme": "amour"
+  },
+  {
+   "id": "JOH15.13",
+   "ref": "Jean 15:13",
+   "text": "Il n’y a pas de plus grand amour que de donner sa vie pour ses amis.",
+   "theme": "amour"
+  },
+  {
+   "id": "ROM5.8",
+   "ref": "Romains 5:8",
+   "text": "Mais Dieu prouve son amour envers nous, en ce que, lorsque nous étions encore des pécheurs, Christ est mort pour nous.",
+   "theme": "amour"
+  },
+  {
+   "id": "PRO3.5-6",
+   "ref": "Proverbes 3:5-6",
+   "text": "Confie-toi en l’Éternel de tout ton cœur, Et ne t’appuie pas sur ta sagesse; Reconnais-le dans toutes tes voies, Et il aplanira tes sentiers.",
+   "theme": "confiance"
+  },
+  {
+   "id": "PSA37.5",
+   "ref": "Psaume 37:5",
+   "text": "Recommande ton sort à l’Éternel, Mets en lui ta confiance, et il agira.",
+   "theme": "confiance"
+  },
+  {
+   "id": "PSA56.4",
+   "ref": "Psaume 56:4",
+   "text": "Quand je suis dans la crainte, En toi je me confie.",
+   "theme": "confiance"
+  },
+  {
+   "id": "ISA26.4",
+   "ref": "Ésaïe 26:4",
+   "text": "Confiez-vous en l’Éternel à perpétuité, Car l’Éternel, l’Éternel est le rocher des siècles.",
+   "theme": "confiance"
+  },
+  {
+   "id": "PSA62.9",
+   "ref": "Psaume 62:9",
+   "text": "En tout temps, peuples, confiez-vous en lui, Répandez vos cœurs en sa présence! Dieu est notre refuge…",
+   "theme": "confiance"
+  },
+  {
+   "id": "MAT6.34",
+   "ref": "Matthieu 6:34",
+   "text": "Ne vous inquiétez donc pas du lendemain; car le lendemain aura soin de lui-même. A chaque jour suffit sa peine.",
+   "theme": "confiance"
+  },
+  {
+   "id": "1PE5.7",
+   "ref": "1 Pierre 5:7",
+   "text": "… et déchargez-vous sur lui de tous vos soucis, car lui-même prend soin de vous.",
+   "theme": "confiance"
+  },
+  {
+   "id": "PSA55.23",
+   "ref": "Psaume 55:23",
+   "text": "Remets ton sort à l’Éternel, et il te soutiendra, Il ne laissera jamais chanceler le juste.",
+   "theme": "confiance"
+  },
+  {
+   "id": "PSA125.1",
+   "ref": "Psaume 125:1",
+   "text": "Ceux qui se confient en l’Éternel Sont comme la montagne de Sion: elle ne chancelle point, Elle est affermie pour toujours.",
+   "theme": "confiance"
+  },
+  {
+   "id": "JER17.7",
+   "ref": "Jérémie 17:7",
+   "text": "Béni soit l’homme qui se confie dans l’Éternel, Et dont l’Éternel est l’espérance!",
+   "theme": "confiance"
+  },
+  {
+   "id": "MAT6.33",
+   "ref": "Matthieu 6:33",
+   "text": "Cherchez premièrement le royaume et la justice de Dieu; et toutes ces choses vous seront données par-dessus.",
+   "theme": "confiance"
+  },
+  {
+   "id": "PSA91.1-2",
+   "ref": "Psaume 91:1-2",
+   "text": "Celui qui demeure sous l’abri du Très-Haut Repose à l’ombre du Tout-Puissant. Je dis à l’Éternel: Mon refuge et ma forteresse, Mon Dieu en qui je me confie!",
+   "theme": "protection"
+  },
+  {
+   "id": "PSA91.11-12",
+   "ref": "Psaume 91:11-12",
+   "text": "Car il ordonnera à ses anges De te garder dans toutes tes voies; Ils te porteront sur les mains, De peur que ton pied ne heurte contre une pierre.",
+   "theme": "protection"
+  },
+  {
+   "id": "PSA121.1-2",
+   "ref": "Psaume 121:1-2",
+   "text": "Je lève mes yeux vers les montagnes… D’où me viendra le secours? Le secours me vient de l’Éternel, Qui a fait les cieux et la terre.",
+   "theme": "protection"
+  },
+  {
+   "id": "PSA121.7-8",
+   "ref": "Psaume 121:7-8",
+   "text": "L’Éternel te gardera de tout mal, Il gardera ton âme; L’Éternel gardera ton départ et ton arrivée, Dès maintenant et à jamais.",
+   "theme": "protection"
+  },
+  {
+   "id": "PSA23.1",
+   "ref": "Psaume 23:1",
+   "text": "L’Éternel est mon berger: je ne manquerai de rien.",
+   "theme": "protection"
+  },
+  {
+   "id": "PSA23.4",
+   "ref": "Psaume 23:4",
+   "text": "Quand je marche dans la vallée de l’ombre de la mort, Je ne crains aucun mal, car tu es avec moi: Ta houlette et ton bâton me rassurent.",
+   "theme": "protection"
+  },
+  {
+   "id": "2TH3.3",
+   "ref": "2 Thessaloniciens 3:3",
+   "text": "Le Seigneur est fidèle, il vous affermira et vous préservera du malin.",
+   "theme": "protection"
+  },
+  {
+   "id": "PRO18.10",
+   "ref": "Proverbes 18:10",
+   "text": "Le nom de l’Éternel est une tour forte; Le juste s’y réfugie, et se trouve en sûreté.",
+   "theme": "protection"
+  },
+  {
+   "id": "PSA34.8",
+   "ref": "Psaume 34:8",
+   "text": "L’ange de l’Éternel campe autour de ceux qui le craignent, Et il les arrache au danger.",
+   "theme": "protection"
+  },
+  {
+   "id": "DEU31.8",
+   "ref": "Deutéronome 31:8",
+   "text": "L’Éternel marchera lui-même devant toi, il sera lui-même avec toi, il ne te délaissera point, il ne t’abandonnera point; ne crains point, et ne t’effraie point.",
+   "theme": "protection"
+  },
+  {
+   "id": "ISA43.2",
+   "ref": "Ésaïe 43:2",
+   "text": "Si tu traverses les eaux, je serai avec toi; Et les fleuves, ils ne te submergeront point; Si tu marches dans le feu, tu ne te brûleras pas, Et la flamme ne t’embrasera pas.",
+   "theme": "protection"
+  },
+  {
+   "id": "MAT5.4",
+   "ref": "Matthieu 5:4",
+   "text": "Heureux les affligés, car ils seront consolés!",
+   "theme": "reconfort"
+  },
+  {
+   "id": "PSA34.19",
+   "ref": "Psaume 34:19",
+   "text": "L’Éternel est près de ceux qui ont le cœur brisé, Et il sauve ceux qui ont l’esprit dans l’abattement.",
+   "theme": "reconfort"
+  },
+  {
+   "id": "PSA147.3",
+   "ref": "Psaume 147:3",
+   "text": "Il guérit ceux qui ont le cœur brisé, Et il panse leurs blessures.",
+   "theme": "reconfort"
+  },
+  {
+   "id": "2CO1.3-4",
+   "ref": "2 Corinthiens 1:3-4",
+   "text": "Béni soit Dieu, le Père de notre Seigneur Jésus-Christ, le Père des miséricordes et le Dieu de toute consolation, qui nous console dans toutes nos afflictions, afin que, par la consolation dont nous sommes l’objet de la part de Dieu, nous puissions consoler ceux qui se trouvent dans quelque affliction!",
+   "theme": "reconfort"
+  },
+  {
+   "id": "ISA41.13",
+   "ref": "Ésaïe 41:13",
+   "text": "Car je suis l’Éternel, ton Dieu, Qui fortifie ta droite, Qui te dis: Ne crains rien, Je viens à ton secours.",
+   "theme": "reconfort"
+  },
+  {
+   "id": "ISA49.15",
+   "ref": "Ésaïe 49:15",
+   "text": "Une femme oublie-t-elle l’enfant qu’elle allaite? N’a-t-elle pas pitié du fruit de ses entrailles? Quand elle l’oublierait, Moi je ne t’oublierai point.",
+   "theme": "reconfort"
+  },
+  {
+   "id": "PSA73.26",
+   "ref": "Psaume 73:26",
+   "text": "Ma chair et mon cœur peuvent se consumer: Dieu sera toujours le rocher de mon cœur et mon partage.",
+   "theme": "reconfort"
+  },
+  {
+   "id": "JOH14.1",
+   "ref": "Jean 14:1",
+   "text": "Que votre cœur ne se trouble point. Croyez en Dieu, et croyez en moi.",
+   "theme": "reconfort"
+  },
+  {
+   "id": "ISA66.13",
+   "ref": "Ésaïe 66:13",
+   "text": "Comme un homme que sa mère console, Ainsi je vous consolerai; Vous serez consolés dans Jérusalem.",
+   "theme": "reconfort"
+  },
+  {
+   "id": "JAM1.5",
+   "ref": "Jacques 1:5",
+   "text": "Si quelqu’un d’entre vous manque de sagesse, qu’il la demande à Dieu, qui donne à tous simplement et sans reproche, et elle lui sera donnée.",
+   "theme": "sagesse"
+  },
+  {
+   "id": "PRO4.23",
+   "ref": "Proverbes 4:23",
+   "text": "Garde ton cœur plus que toute autre chose, Car de lui viennent les sources de la vie.",
+   "theme": "sagesse"
+  },
+  {
+   "id": "PSA119.105",
+   "ref": "Psaume 119:105",
+   "text": "Ta parole est une lampe à mes pieds, Et une lumière sur mon sentier.",
+   "theme": "sagesse"
+  },
+  {
+   "id": "PRO16.3",
+   "ref": "Proverbes 16:3",
+   "text": "Recommande à l’Éternel tes œuvres, Et tes projets réussiront.",
+   "theme": "sagesse"
+  },
+  {
+   "id": "PRO16.9",
+   "ref": "Proverbes 16:9",
+   "text": "Le cœur de l’homme médite sa voie, Mais c’est l’Éternel qui dirige ses pas.",
+   "theme": "sagesse"
+  },
+  {
+   "id": "ECC3.1",
+   "ref": "Ecclésiaste 3:1",
+   "text": "Il y a un temps pour tout, un temps pour toute chose sous les cieux…",
+   "theme": "sagesse"
+  },
+  {
+   "id": "PSA90.12",
+   "ref": "Psaume 90:12",
+   "text": "Enseigne-nous à bien compter nos jours, Afin que nous appliquions notre cœur à la sagesse.",
+   "theme": "sagesse"
+  },
+  {
+   "id": "PRO2.6",
+   "ref": "Proverbes 2:6",
+   "text": "Car l’Éternel donne la sagesse; De sa bouche sortent la connaissance et l’intelligence…",
+   "theme": "sagesse"
+  },
+  {
+   "id": "JAM1.19",
+   "ref": "Jacques 1:19",
+   "text": "Sachez-le, mes frères bien-aimés. Ainsi, que tout homme soit prompt à écouter, lent à parler, lent à se mettre en colère…",
+   "theme": "sagesse"
+  },
+  {
+   "id": "COL3.23-24",
+   "ref": "Colossiens 3:23-24",
+   "text": "Tout ce que vous faites, faites-le de bon cœur, comme pour le Seigneur et non pour des hommes, sachant que vous recevrez du Seigneur l’héritage pour récompense. Servez Christ, le Seigneur.",
+   "theme": "sagesse"
+  },
+  {
+   "id": "MIC6.8",
+   "ref": "Michée 6:8",
+   "text": "On t’a fait connaître, ô homme, ce qui est bien; Et ce que l’Éternel demande de toi, C’est que tu pratiques la justice, Que tu aimes la miséricorde, Et que tu marches humblement avec ton Dieu.",
+   "theme": "sagesse"
+  },
+  {
+   "id": "1TH5.16-18",
+   "ref": "1 Thessaloniciens 5:16-18",
+   "text": "Soyez toujours joyeux. Priez sans cesse. Rendez grâces en toutes choses, car c’est à votre égard la volonté de Dieu en Jésus-Christ.",
+   "theme": "gratitude"
+  },
+  {
+   "id": "PSA118.24",
+   "ref": "Psaume 118:24",
+   "text": "C’est ici la journée que l’Éternel a faite: Qu’elle soit pour nous un sujet d’allégresse et de joie!",
+   "theme": "gratitude"
+  },
+  {
+   "id": "PSA103.1-2",
+   "ref": "Psaume 103:1-2",
+   "text": "Mon âme, bénis l’Éternel! Que tout ce qui est en moi bénisse son saint nom! Mon âme, bénis l’Éternel, Et n’oublie aucun de ses bienfaits!",
+   "theme": "gratitude"
+  },
+  {
+   "id": "PSA100.4",
+   "ref": "Psaume 100:4",
+   "text": "Entrez dans ses portes avec des louanges, Dans ses parvis avec des cantiques! Célébrez-le, bénissez son nom!",
+   "theme": "gratitude"
+  },
+  {
+   "id": "PSA136.1",
+   "ref": "Psaume 136:1",
+   "text": "Louez l’Éternel, car il est bon, Car sa miséricorde dure à toujours!",
+   "theme": "gratitude"
+  },
+  {
+   "id": "PSA150.6",
+   "ref": "Psaume 150:6",
+   "text": "Que tout ce qui respire loue l’Éternel! Louez l’Éternel!",
+   "theme": "gratitude"
+  },
+  {
+   "id": "COL3.17",
+   "ref": "Colossiens 3:17",
+   "text": "Et quoi que vous fassiez, en parole ou en œuvre, faites tout au nom du Seigneur Jésus, en rendant par lui des actions de grâces à Dieu le Père.",
+   "theme": "gratitude"
+  },
+  {
+   "id": "PSA34.2",
+   "ref": "Psaume 34:2",
+   "text": "Je bénirai l’Éternel en tout temps; Sa louange sera toujours dans ma bouche.",
+   "theme": "gratitude"
+  },
+  {
+   "id": "PSA16.11",
+   "ref": "Psaume 16:11",
+   "text": "Tu me feras connaître le sentier de la vie; Il y a d’abondantes joies devant ta face, Des délices éternelles à ta droite.",
+   "theme": "gratitude"
+  },
+  {
+   "id": "PSA92.2",
+   "ref": "Psaume 92:2",
+   "text": "Il est beau de louer l’Éternel, Et de célébrer ton nom, ô Très-Haut!",
+   "theme": "gratitude"
+  },
+  {
+   "id": "1JO1.9",
+   "ref": "1 Jean 1:9",
+   "text": "Si nous confessons nos péchés, il est fidèle et juste pour nous les pardonner, et pour nous purifier de toute iniquité.",
+   "theme": "grace"
+  },
+  {
+   "id": "EPH4.32",
+   "ref": "Éphésiens 4:32",
+   "text": "Soyez bons les uns envers les autres, compatissants, vous pardonnant réciproquement, comme Dieu vous a pardonné en Christ.",
+   "theme": "grace"
+  },
+  {
+   "id": "EPH2.8",
+   "ref": "Éphésiens 2:8",
+   "text": "Car c’est par la grâce que vous êtes sauvés, par le moyen de la foi. Et cela ne vient pas de vous, c’est le don de Dieu.",
+   "theme": "grace"
+  },
+  {
+   "id": "PSA103.12",
+   "ref": "Psaume 103:12",
+   "text": "Autant l’orient est éloigné de l’occident, Autant il éloigne de nous nos transgressions.",
+   "theme": "grace"
+  },
+  {
+   "id": "ISA1.18",
+   "ref": "Ésaïe 1:18",
+   "text": "Venez et plaidons! Dit l’Éternel. Si vos péchés sont comme le cramoisi, ils deviendront blancs comme la neige; S’ils sont rouges comme la pourpre, ils deviendront comme la laine.",
+   "theme": "grace"
+  },
+  {
+   "id": "COL3.13",
+   "ref": "Colossiens 3:13",
+   "text": "Supportez-vous les uns les autres, et, si l’un a sujet de se plaindre de l’autre, pardonnez-vous réciproquement. De même que Christ vous a pardonné, pardonnez-vous aussi.",
+   "theme": "grace"
+  },
+  {
+   "id": "2CO5.17",
+   "ref": "2 Corinthiens 5:17",
+   "text": "Si quelqu’un est en Christ, il est une nouvelle créature. Les choses anciennes sont passées; voici, toutes choses sont devenues nouvelles.",
+   "theme": "grace"
+  },
+  {
+   "id": "MIC7.18",
+   "ref": "Michée 7:18",
+   "text": "Quel Dieu est semblable à toi, Qui pardonnes l’iniquité, qui oublies les péchés Du reste de ton héritage? Il ne garde pas sa colère à toujours, Car il prend plaisir à la miséricorde.",
+   "theme": "grace"
+  },
+  {
+   "id": "MAT6.14",
+   "ref": "Matthieu 6:14",
+   "text": "Si vous pardonnez aux hommes leurs offenses, votre Père céleste vous pardonnera aussi…",
+   "theme": "grace"
+  },
+  {
+   "id": "ROM8.1",
+   "ref": "Romains 8:1",
+   "text": "Il n’y a donc maintenant aucune condamnation pour ceux qui sont en Jésus-Christ.",
+   "theme": "grace"
+  },
+  {
+   "id": "PSA51.12",
+   "ref": "Psaume 51:12",
+   "text": "O Dieu! Crée en moi un cœur pur, Renouvelle en moi un esprit bien disposé.",
+   "theme": "grace"
+  },
+  {
+   "id": "JER33.3",
+   "ref": "Jérémie 33:3",
+   "text": "Invoque-moi, et je te répondrai; Je t’annoncerai de grandes choses, des choses cachées, Que tu ne connais pas.",
+   "theme": "priere"
+  },
+  {
+   "id": "MAR11.24",
+   "ref": "Marc 11:24",
+   "text": "C’est pourquoi je vous dis: Tout ce que vous demanderez en priant, croyez que vous l’avez reçu, et vous le verrez s’accomplir.",
+   "theme": "priere"
+  },
+  {
+   "id": "JAM5.16",
+   "ref": "Jacques 5:16",
+   "text": "Confessez donc vos péchés les uns aux autres, et priez les uns pour les autres, afin que vous soyez guéris. La prière fervente du juste a une grande efficace.",
+   "theme": "priere"
+  },
+  {
+   "id": "1JO5.14",
+   "ref": "1 Jean 5:14",
+   "text": "Nous avons auprès de lui cette assurance, que si nous demandons quelque chose selon sa volonté, il nous écoute.",
+   "theme": "priere"
+  },
+  {
+   "id": "PSA145.18",
+   "ref": "Psaume 145:18",
+   "text": "L’Éternel est près de tous ceux qui l’invoquent, De tous ceux qui l’invoquent avec sincérité…",
+   "theme": "priere"
+  },
+  {
+   "id": "ROM8.26",
+   "ref": "Romains 8:26",
+   "text": "De même aussi l’Esprit nous aide dans notre faiblesse, car nous ne savons pas ce qu’il nous convient de demander dans nos prières. Mais l’Esprit lui-même intercède par des soupirs inexprimables…",
+   "theme": "priere"
+  },
+  {
+   "id": "MAT18.20",
+   "ref": "Matthieu 18:20",
+   "text": "Car là où deux ou trois sont assemblés en mon nom, je suis au milieu d’eux.",
+   "theme": "priere"
+  },
+  {
+   "id": "PSA5.4",
+   "ref": "Psaume 5:4",
+   "text": "Éternel! Le matin tu entends ma voix; Le matin je me tourne vers toi, et je regarde.",
+   "theme": "priere"
+  },
+  {
+   "id": "MAT6.6",
+   "ref": "Matthieu 6:6",
+   "text": "Mais quand tu pries, entre dans ta chambre, ferme ta porte, et prie ton Père qui est là dans le lieu secret; et ton Père, qui voit dans le secret, te le rendra.",
+   "theme": "priere"
+  },
+  {
+   "id": "MAT21.22",
+   "ref": "Matthieu 21:22",
+   "text": "Tout ce que vous demanderez avec foi par la prière, vous le recevrez.",
+   "theme": "priere"
+  },
+  {
+   "id": "HEB11.6",
+   "ref": "Hébreux 11:6",
+   "text": "Or sans la foi il est impossible de lui être agréable; car il faut que celui qui s’approche de Dieu croie que Dieu existe, et qu’il est le rémunérateur de ceux qui le cherchent.",
+   "theme": "foi"
+  },
+  {
+   "id": "MAR9.23",
+   "ref": "Marc 9:23",
+   "text": "Jésus lui dit: Si tu peux!… Tout est possible à celui qui croit.",
+   "theme": "foi"
+  },
+  {
+   "id": "MAT17.20",
+   "ref": "Matthieu 17:20",
+   "text": "C’est à cause de votre incrédulité, leur dit Jésus. Je vous le dis en vérité, si vous aviez de la foi comme un grain de sénevé, vous diriez à cette montagne: Transporte-toi d’ici là, et elle se transporterait; rien ne vous serait impossible.",
+   "theme": "foi"
+  },
+  {
+   "id": "ROM10.17",
+   "ref": "Romains 10:17",
+   "text": "Ainsi la foi vient de ce qu’on entend, et ce qu’on entend vient de la parole de Christ.",
+   "theme": "foi"
+  },
+  {
+   "id": "2CO5.7",
+   "ref": "2 Corinthiens 5:7",
+   "text": "… car nous marchons par la foi et non par la vue…",
+   "theme": "foi"
+  },
+  {
+   "id": "GAL2.20",
+   "ref": "Galates 2:20",
+   "text": "J’ai été crucifié avec Christ; et si je vis, ce n’est plus moi qui vis, c’est Christ qui vit en moi; si je vis maintenant dans la chair, je vis dans la foi au Fils de Dieu, qui m’a aimé et qui s’est livré lui-même pour moi.",
+   "theme": "foi"
+  },
+  {
+   "id": "EPH3.20-21",
+   "ref": "Éphésiens 3:20-21",
+   "text": "Or, à celui qui peut faire, par la puissance qui agit en nous, infiniment au-delà de tout ce que nous demandons ou pensons, à lui soit la gloire dans l’Église et en Jésus-Christ, dans toutes les générations, aux siècles des siècles! Amen!",
+   "theme": "foi"
+  },
+  {
+   "id": "MAR11.22",
+   "ref": "Marc 11:22",
+   "text": "Jésus prit la parole, et leur dit: Ayez foi en Dieu.",
+   "theme": "foi"
+  },
+  {
+   "id": "JOH11.25",
+   "ref": "Jean 11:25",
+   "text": "Jésus lui dit: Je suis la résurrection et la vie. Celui qui croit en moi vivra, quand même il serait mort…",
+   "theme": "foi"
+  },
+  {
+   "id": "JOH14.6",
+   "ref": "Jean 14:6",
+   "text": "Jésus lui dit: Je suis le chemin, la vérité, et la vie. Nul ne vient au Père que par moi.",
+   "theme": "foi"
+  },
+  {
+   "id": "JOH8.12",
+   "ref": "Jean 8:12",
+   "text": "Jésus leur parla de nouveau, et dit: Je suis la lumière du monde; celui qui me suit ne marchera pas dans les ténèbres, mais il aura la lumière de la vie.",
+   "theme": "foi"
+  },
+  {
+   "id": "MAT28.20",
+   "ref": "Matthieu 28:20",
+   "text": "… et enseignez-leur à observer tout ce que je vous ai prescrit. Et voici, je suis avec vous tous les jours, jusqu’à la fin du monde.",
+   "theme": "foi"
+  }
+ ],
+ "mirror": {
+  "00": {
+   "id": "REV21.5",
+   "ref": "Apocalypse 21:5",
+   "text": "Et celui qui était assis sur le trône dit: Voici, je fais toutes choses nouvelles. Et il dit: Écris; car ces paroles sont certaines et véritables."
+  },
+  "01": {
+   "id": "GEN1.1",
+   "ref": "Genèse 1:1",
+   "text": "Au commencement, Dieu créa les cieux et la terre."
+  },
+  "02": {
+   "id": "PHI2.2",
+   "ref": "Philippiens 2:2",
+   "text": "… rendez ma joie parfaite, ayant un même sentiment, un même amour, une même âme, une même pensée."
+  },
+  "03": {
+   "id": "JOH3.3",
+   "ref": "Jean 3:3",
+   "text": "Jésus lui répondit: En vérité, en vérité, je te le dis, si un homme ne naît de nouveau, il ne peut voir le royaume de Dieu."
+  },
+  "04": {
+   "id": "PHI4.4",
+   "ref": "Philippiens 4:4",
+   "text": "Réjouissez-vous toujours dans le Seigneur; je le répète, réjouissez-vous."
+  },
+  "05": {
+   "id": "ROM5.5",
+   "ref": "Romains 5:5",
+   "text": "Or, l’espérance ne trompe point, parce que l’amour de Dieu est répandu dans nos cœurs par le Saint-Esprit qui nous a été donné."
+  },
+  "06": {
+   "id": "MAT6.6",
+   "ref": "Matthieu 6:6",
+   "text": "Mais quand tu pries, entre dans ta chambre, ferme ta porte, et prie ton Père qui est là dans le lieu secret; et ton Père, qui voit dans le secret, te le rendra."
+  },
+  "07": {
+   "id": "MAT7.7",
+   "ref": "Matthieu 7:7",
+   "text": "Demandez, et l’on vous donnera; cherchez, et vous trouverez; frappez, et l’on vous ouvrira."
+  },
+  "08": {
+   "id": "MAT8.8",
+   "ref": "Matthieu 8:8",
+   "text": "Le centenier répondit: Seigneur, je ne suis pas digne que tu entres sous mon toit; mais dis seulement un mot, et mon serviteur sera guéri."
+  },
+  "09": {
+   "id": "MAT9.9",
+   "ref": "Matthieu 9:9",
+   "text": "De là étant allé plus loin, Jésus vit un homme assis au lieu des péages, et qui s’appelait Matthieu. Il lui dit: Suis-moi. Cet homme se leva, et le suivit."
+  },
+  "10": {
+   "id": "JOH10.10",
+   "ref": "Jean 10:10",
+   "text": "Le voleur ne vient que pour dérober, égorger et détruire; moi, je suis venu afin que les brebis aient la vie, et qu’elles soient dans l’abondance."
+  },
+  "11": {
+   "id": "HEB11.11",
+   "ref": "Hébreux 11:11",
+   "text": "C’est par la foi que Sara elle-même, malgré son âge avancé, fut rendue capable d’avoir une postérité, parce qu’elle crut à la fidélité de celui qui avait fait la promesse."
+  },
+  "12": {
+   "id": "ROM12.12",
+   "ref": "Romains 12:12",
+   "text": "Réjouissez-vous en espérance. Soyez patients dans l’affliction. Persévérez dans la prière."
+  },
+  "13": {
+   "id": "1CO13.13",
+   "ref": "1 Corinthiens 13:13",
+   "text": "Maintenant donc ces trois choses demeurent: la foi, l’espérance, la charité; mais la plus grande de ces choses, c’est la charité."
+  },
+  "14": {
+   "id": "EXO14.14",
+   "ref": "Exode 14:14",
+   "text": "L’Éternel combattra pour vous; et vous, gardez le silence."
+  },
+  "15": {
+   "id": "JOH15.15",
+   "ref": "Jean 15:15",
+   "text": "Je ne vous appelle plus serviteurs, parce que le serviteur ne sait pas ce que fait son maître; mais je vous ai appelés amis, parce que je vous ai fait connaître tout ce que j’ai appris de mon Père."
+  },
+  "16": {
+   "id": "MAT16.16",
+   "ref": "Matthieu 16:16",
+   "text": "Simon Pierre répondit: Tu es le Christ, le Fils du Dieu vivant."
+  },
+  "17": {
+   "id": "PRO17.17",
+   "ref": "Proverbes 17:17",
+   "text": "L’ami aime en tout temps, Et dans le malheur il se montre un frère."
+  },
+  "18": {
+   "id": "PSA18.18",
+   "ref": "Psaume 18:18",
+   "text": "Il me délivra de mon adversaire puissant, De mes ennemis qui étaient plus forts que moi."
+  },
+  "19": {
+   "id": "MAT19.19",
+   "ref": "Matthieu 19:19",
+   "text": "… honore ton père et ta mère; et: tu aimeras ton prochain comme toi-même."
+  },
+  "20": {
+   "id": "JOH20.20",
+   "ref": "Jean 20:20",
+   "text": "Et quand il eut dit cela, il leur montra ses mains et son côté. Les disciples furent dans la joie en voyant le Seigneur."
+  },
+  "21": {
+   "id": "PRO21.21",
+   "ref": "Proverbes 21:21",
+   "text": "Celui qui poursuit la justice et la bonté Trouve la vie, la justice et la gloire."
+  },
+  "22": {
+   "id": "JOB22.22",
+   "ref": "Job 22:22",
+   "text": "Reçois de sa bouche l’instruction, Et mets dans ton cœur ses paroles."
+  },
+  "23": {
+   "id": "JER23.23",
+   "ref": "Jérémie 23:23",
+   "text": "Ne suis-je un Dieu que de près, dit l’Éternel, Et ne suis-je pas aussi un Dieu de loin?"
+  }
+ }
+}
